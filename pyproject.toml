@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proof-falsification-lab"
+version = "0.1.0"
+description = "Domain-agnostic falsification funnel, adversarial foil gate, exact rational dual verifier, Lean 4 axiom auditor, and manuscript-to-proof sync engine."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "Apache-2.0"}
+authors = [
+  {name = "Ignatius Pang", email = "2321366+IgnatiusPang@users.noreply.github.com"}
+]
+keywords = [
+  "formal-verification",
+  "lean4",
+  "falsification",
+  "symbolic-algebra",
+  "sympy",
+  "exact-arithmetic",
+  "farkas-duality",
+  "reproducibility"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Software Development :: Quality Assurance"
+]
+dependencies = []
+
+[project.optional-dependencies]
+symbolic = ["sympy>=1.12"]
+lp = ["scipy>=1.10"]
+all = ["sympy>=1.12", "scipy>=1.10"]
+
+[project.scripts]
+prooflab = "proof_lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

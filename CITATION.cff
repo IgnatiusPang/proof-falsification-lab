@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use proof-falsification-lab in your research, please cite it using this metadata."
+title: "proof-falsification-lab: Domain-Agnostic Falsification Funnel, Exact Rational Dual Verifier, and Lean 4 Audit Engine"
+version: "0.1.0"
+date-released: "2026-12-21"
+license: "Apache-2.0"
+authors:
+  - family-names: "Pang"
+    given-names: "Ignatius"
+    affiliation: "Australian Proteome Analysis Facility (APAF), Macquarie University, Sydney, Australia"
+    orcid: "https://orcid.org/0000-0001-9703-5741"
+repository-code: "https://github.com/IgnatiusPang/proof-falsification-lab"
+keywords:
+  - "Lean 4"
+  - "formal verification"
+  - "falsification"
+  - "exact arithmetic"
+  - "Farkas duality"
+  - "SymPy"
+references:
+  - type: software
+    title: "collatz-lean4-draft-manuscripts: Machine-Checked Lean 4 Formalisation Extracts and Exact Python/SymPy Verification Suites"
+    authors:
+      - family-names: "Pang"
+        given-names: "Ignatius"
+    doi: "10.5281/zenodo.24750297"
+    repository-code: "https://github.com/IgnatiusPang/collatz-lean4-draft-manuscripts"
