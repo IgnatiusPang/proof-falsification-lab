@@ -1,0 +1,37 @@
+{
+  "title": "proof-falsification-lab: Domain-Agnostic Falsification Funnel, Adversarial Foil Gate, Exact Rational Dual Verifier, and Lean 4 Audit Engine",
+  "upload_type": "software",
+  "description": "<p><strong>proof-falsification-lab</strong> is a lightweight, domain-agnostic Python (<code>&gt;= 3.9</code>) engine for disciplined, falsification-first mathematical and scientific research, extracted from the formal-verification and rapid-triage workbench of <code>collatz-lean4-draft-manuscripts</code> (Zenodo Concept DOI <code>10.5281/zenodo.24750297</code>).</p><p><strong>Zero-dependency core modules:</strong> <code>core</code> (zero-cycle OOP ABC hierarchy, result envelopes, and declarative experiment registry), <code>paper_gate</code> (configurable 6-gate pre-code intake audit and Markdown worksheet generator), <code>foil_gate</code> (adversarial foil screening separating primitive and scaled mimic cases), <code>rapid_triage</code> (3-stage multi-scale funnel with <code>foil_margin_last</code> reversal detection and <code>DE-XXXX</code> skeleton export), <code>dead_end_ledger</code> (permanent dead-end catalogue parser, ID allocator, mirror-sync checker, and taxonomy builder), <code>exact_algebra</code> (pure-<code>fractions.Fraction</code> RREF, exact determinants, Farkas LP dual verification, optional SymPy transfer-matrix resolvents, and Lean 4 stub emission), <code>lean_auditor</code> (axiom allowlist, forbidden-tactic scanner, file-size ceiling, and transitive import-cone statistics), <code>manuscript_auditor</code> (bidirectional LaTeX/Markdown-to-Lean line checks, PNG <code>pHYs</code> DPI checks, style hygiene, and strict zero-loop Python AST linting), <code>zenodo_release</code> (committed-tree <code>git archive</code> packaging, semver bumper, and Concept-DOI Zenodo REST publisher), and the unified <code>prooflab</code> CLI.</p><p><strong>Reusable AI agent skills &amp; engineering discipline:</strong> bundles three domain-agnostic skill definitions under <code>agent_skills/</code> (<code>anti-treadmill-gate</code>, <code>falsification-lab</code>, and <code>exact-dual-gate</code>) plus runnable number-theory and graph-motif examples. Licensed under Apache-2.0.</p>",
+  "creators": [
+    {
+      "name": "Pang, Ignatius",
+      "affiliation": "Australian Proteome Analysis Facility (APAF), Macquarie University, Sydney, Australia",
+      "orcid": "0000-0001-9703-5741"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "falsification",
+    "exact arithmetic",
+    "Farkas duality",
+    "SymPy",
+    "automated reasoning",
+    "reproducible research"
+  ],
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "version": "v0.1.0",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24750297",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/IgnatiusPang/proof-falsification-lab",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}

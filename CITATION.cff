@@ -2,8 +2,9 @@ cff-version: 1.2.0
 message: "If you use proof-falsification-lab in your research, please cite it using this metadata."
 title: "proof-falsification-lab: Domain-Agnostic Falsification Funnel, Exact Rational Dual Verifier, and Lean 4 Audit Engine"
 version: "0.1.0"
-date-released: "2026-12-21"
+date-released: "2026-12-23"
 license: "Apache-2.0"
+doi: "10.5281/zenodo.25548622"
 authors:
   - family-names: "Pang"
     given-names: "Ignatius"

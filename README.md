@@ -1,6 +1,6 @@
 # `proof-falsification-lab`
 
-A lightweight, **domain-agnostic** Python engine for running disciplined, falsification-first mathematical and scientific research, distilled from the formal-verification and rapid-triage workbench of [`collatz-lean4-draft-manuscripts`](references.md) (Concept DOI `10.5281/zenodo.24750297`).
+A lightweight, **domain-agnostic** Python engine for running disciplined, falsification-first mathematical and scientific research (Zenodo Concept DOI `10.5281/zenodo.25548622`, `v0.1.0` DOI `10.5281/zenodo.25548623`), distilled from the formal-verification and rapid-triage workbench of [`collatz-lean4-draft-manuscripts`](references.md) (Concept DOI `10.5281/zenodo.24750297`).
 
 Zero hardcoding to any specific conjecture: drop it onto number theory, combinatorics, graph theory, Lean 4 formalisation projects, or rigorous bioinformatics workflows.
 
@@ -99,6 +99,6 @@ PYTHONPATH=src python3 examples/graph_motif_demo.py
 
 ## Citation & Licence
 
-Licensed under the [Apache License, Version 2.0](LICENSE). If you use this toolkit, please cite [CITATION.cff](CITATION.cff). Extracted from [`collatz-lean4-draft-manuscripts`](references.md) (Zenodo Concept DOI `10.5281/zenodo.24750297`).
+Licensed under the [Apache License, Version 2.0](LICENSE). If you use this toolkit, please cite [CITATION.cff](CITATION.cff) (Zenodo Concept DOI `10.5281/zenodo.25548622`, `v0.1.0` Version DOI `10.5281/zenodo.25548623`; see [references.md](references.md)). Extracted from [`collatz-lean4-draft-manuscripts`](references.md) (Zenodo Concept DOI `10.5281/zenodo.24750297`).
 
-<!-- APAF Bioinformatics | README.md | Approved | 2026-12-21 -->
+<!-- APAF Bioinformatics | README.md | Approved | 2026-12-23 -->

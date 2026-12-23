@@ -106,6 +106,14 @@ class VersionBumper:
         cit_txt = cit_p.read_text(encoding="utf-8")
         cit_txt = re.sub(r'^version:\s*"?[^"\n]+"?', f'version: "{new_ver}"', cit_txt, count=1, flags=re.MULTILINE)
         cit_txt = re.sub(r'^date-released:\s*"?[^"\n]+"?', f'date-released: "{rel_date}"', cit_txt, count=1, flags=re.MULTILINE)
+        if self._cfg.concept_doi:
+            cit_txt = re.sub(
+                r'^doi:\s*"?[^"\n]+"?',
+                f'doi: "{self._cfg.concept_doi}"',
+                cit_txt,
+                count=1,
+                flags=re.MULTILINE,
+            )
         cit_p.write_text(cit_txt, encoding="utf-8")
 
         zj_p = self._cfg.eff_zenodo_json_path
@@ -152,6 +160,8 @@ class GitArchivePackager:
             f"--prefix={self._cfg.repo_slug}-{tag}/",
             f"--output={out_zip}",
             git_ref,
+            "--",
+            *kept,
         ]
         subprocess.check_call(cmd)
         return (out_zip, len(kept))
@@ -192,10 +202,36 @@ class ZenodoPublisher:
             return self._request_json("GET", draft_url)
         return self._request_json("POST", base, {})
 
+    def delete_draft_files(self, draft_id: str, draft: Dict[str, object]) -> int:
+        """Delete inherited files from a draft deposition before uploading a replacement archive."""
+        raw_files = draft.get("files", ())
+        files = tuple(raw_files) if isinstance(raw_files, (list, tuple)) else ()
+        if not files:
+            return 0
+        base = f"https://{self._cfg.host}/api/deposit/depositions/{draft_id}"
+
+        def _delete_one(fobj: object) -> None:
+            if not isinstance(fobj, dict):
+                return
+            fid = fobj.get("id")
+            links = fobj.get("links")
+            self_url = links.get("self") if isinstance(links, dict) else None
+            target = str(self_url) if self_url else f"{base}/files/{fid}"
+            del_req = urllib.request.Request(target, headers=self._headers(), method="DELETE")
+            with urllib.request.urlopen(del_req) as resp:
+                _ = resp.read()
+
+        _ = tuple(map(_delete_one, files))
+        return len(files)
+
     def upload_and_publish(self, archive_path: Path, metadata: Dict[str, object], deposition_id: Optional[str] = None, publish: bool = False) -> Dict[str, object]:
         """Upload `archive_path`, update metadata, and optionally publish."""
         draft = self.create_or_resume_draft(deposition_id)
         draft_id = str(draft["id"])
+        removed = self.delete_draft_files(draft_id, draft)
+        base = f"https://{self._cfg.host}/api/deposit/depositions/{draft_id}"
+        if removed:
+            draft = self._request_json("GET", base)
         bucket_url = str(draft["links"]["bucket"])  # type: ignore[index]
         put_url = f"{bucket_url}/{archive_path.name}"
         put_req = urllib.request.Request(
@@ -206,7 +242,6 @@ class ZenodoPublisher:
         )
         with urllib.request.urlopen(put_req) as resp:
             _ = resp.read()
-        base = f"https://{self._cfg.host}/api/deposit/depositions/{draft_id}"
         updated = self._request_json("PUT", base, {"metadata": metadata})
         if publish:
             return self._request_json("POST", f"{base}/actions/publish")
@@ -220,4 +255,4 @@ __all__ = [
     "ZenodoPublisher",
 ]
 
-# APAF Bioinformatics | zenodo_release.py | Approved | 2026-12-21
+# APAF Bioinformatics | zenodo_release.py | Approved | 2026-12-23
