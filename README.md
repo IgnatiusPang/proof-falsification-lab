@@ -60,7 +60,8 @@ prooflab audit-ast src tests examples --max-lines 500
 | `proof_lab.zenodo_release` | `ZenodoConfig`, `VersionBumper`, `GitArchivePackager`, `ZenodoPublisher` | Semver bumper, committed-tree `git archive` packager, and Concept-DOI Zenodo API client. |
 | `proof_lab.domains.heesch` | `HEESCH_PAPER_GATES`, `HEESCH_FAMILY_RULES`, `HeeschTileSpec`, `HeeschPatchWitness`, `build_heesch_foil_gate`, `verify_heesch_witness`, `parse_heesch_sat_text` | Pluggable Heesch-number domain pack: 6-gate paper profile, Foils H1--H5, and fail-closed stdlib polyform/corona verifier. |
 | `proof_lab.handle_synth` | `AsymptoticRate`, `ProofMorphism`, `HandlePredicate`, `HandleSynthesisEngine`, `parse_wall3_family_ledger`, `run_benchmark_suite`, `get_benchmark_context` | Inverse-obstruction proof-architecture synthesis, symbolic asymptotic budget closure, drop-one-handle ablation, Minimal Unsatisfiable Core (MUS), and `0`-bit handle redundancy alarm across Wall 3, Wall 2, Wall 1C, and `Erdős #470`. |
-| `proof_lab.cli` | `build_parser`, `main` (`prooflab`) | Unified CLI exposing all workflows (`--profile heesch`, `heesch-verify`, `heesch-foils`, `handle-synth`, `handle-ablation`, `handle-redundancy`). |
+| `proof_lab.micro_morphisms` & `bridge_interp` & `lit_compiler` & `twin_world_cegis` & `auto_handle` | `synthesise_hybrid_bridges`, `get_bridge_ladder`, `compile_theorem_card`, `test_card_against_regime`, `TwinWorldSandbox`, `run_twin_calibration`, `distil_from_twin_verdict` | Open-shelf discovery loop (`v0.4.0`): `1-Bridge-Away` micro-morphism hybrid search, quantitative stepping-stone ladders, caveat-aware external theorem compiler, exact Twin-World CEGIS sandbox, and `0`-bit auto-handle distillation. |
+| `proof_lab.cli` | `build_parser`, `main` (`prooflab`) | Unified CLI exposing all workflows (`heesch-*`, `handle-*`, `micro-synth`, `bridge-ladder`, `lit-spec`, `twin-sieve`, `auto-handle`). |
 
 ## CLI Reference
 
@@ -78,11 +79,16 @@ prooflab audit-ast src tests examples --max-lines 500
 | `prooflab handle-synth` | `prooflab handle-synth --regime all` (or `p3_a1`, `p5_twin`, `wall1c_positive_cycles`, `erdos470_odd_weird`) |
 | `prooflab handle-ablation` | `prooflab handle-ablation --regime p3_a1 --ledger wall3_q1_family_ledger.json --cutoff-de 623` |
 | `prooflab handle-redundancy` | `prooflab handle-redundancy --regime p5_twin --candidate H1_ABSTRACT_MARTINGALE_L2_BMO --ledger wall3_q1_family_ledger.json` |
+| `prooflab micro-synth` | `prooflab micro-synth --regime wall1c_micro` (or `wall2_micro_eff`, `wall2_micro_full`) |
+| `prooflab bridge-ladder` | `prooflab bridge-ladder --regime wall2_micro_eff` (emits `PaperGate` + `RapidTriage` rung schemas) |
+| `prooflab lit-spec` | `prooflab lit-spec --regime p5_twin [--card eberhard_varju_2021]` (query briefs & Wall XII caveat audit) |
+| `prooflab twin-sieve` | `prooflab twin-sieve --domain collatz_wall1c` (or `erdos470`, exact `int`/`Fraction` CEGIS sandbox) |
+| `prooflab auto-handle` | `prooflab auto-handle --domain collatz_wall1c --existing H_W1C_SIGN_SYMMETRY` (`0`-bit-gated distillation) |
 | `prooflab zenodo` | `prooflab zenodo --root . --slug my-repo --bump patch` or `--package-only` |
 
 ## Reusable AI Agent Skills
 
-Ready-to-copy, domain-agnostic skill definitions live in `agent_skills/` (`anti-treadmill-gate`, `falsification-lab`, `exact-dual-gate`, `heesch-falsification-gate`, `handle-redundancy-gate`). Copy any folder into a new repository's `.agents/skills/` directory to reuse the same disciplined workflow across projects.
+Ready-to-copy, domain-agnostic skill definitions live in `agent_skills/` (`anti-treadmill-gate`, `falsification-lab`, `exact-dual-gate`, `heesch-falsification-gate`, `handle-redundancy-gate`, `open-shelf-discovery`). Copy any folder into a new repository's `.agents/skills/` directory to reuse the same disciplined workflow across projects.
 
 ## Running Tests & Audits
 

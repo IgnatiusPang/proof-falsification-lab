@@ -11,6 +11,16 @@ from typing import Dict, Tuple
 
 from ..dead_end_ledger import DEFAULT_FAMILY_RULES
 from ..paper_gate import DEFAULT_PAPER_GATES, PaperGateQuestion
+from .collatz_twin_world import (
+    build_erdos470_calibration_candidates,
+    build_erdos470_twin_sandbox,
+    build_wall1c_calibration_candidates,
+    build_wall1c_twin_sandbox,
+    exact_is_pseudoperfect,
+    exact_proper_divisors,
+    exact_syracuse_cycle_rational,
+    run_twin_calibration,
+)
 from .handle_benchmarks import (
     build_erdos470_handles,
     build_erdos470_morphisms,
@@ -44,6 +54,16 @@ from .heesch_verifier import (
     check_polyform_topology,
     parse_heesch_sat_text,
     verify_heesch_witness,
+)
+from .wall1c_micro import (
+    build_wall1c_micro_context,
+    build_wall1c_micro_morphisms,
+)
+from .wall2_micro import (
+    build_wall2_micro_context,
+    build_wall2_micro_handles,
+    build_wall2_micro_morphisms,
+    build_wall2_micro_regimes,
 )
 
 PAPER_GATE_PROFILES: Dict[str, Tuple[PaperGateQuestion, ...]] = {
@@ -83,21 +103,34 @@ __all__ = [
     "HeeschTileSpec",
     "HeeschVerificationReport",
     "PAPER_GATE_PROFILES",
+    "build_erdos470_calibration_candidates",
     "build_erdos470_handles",
     "build_erdos470_morphisms",
     "build_erdos470_regimes",
+    "build_erdos470_twin_sandbox",
     "build_heesch_foil_gate",
     "build_measure_floor_morphisms",
+    "build_wall1c_calibration_candidates",
     "build_wall1c_handles",
+    "build_wall1c_micro_context",
+    "build_wall1c_micro_morphisms",
     "build_wall1c_morphisms",
     "build_wall1c_regime",
+    "build_wall1c_twin_sandbox",
     "build_wall2_handles",
+    "build_wall2_micro_context",
+    "build_wall2_micro_handles",
+    "build_wall2_micro_morphisms",
+    "build_wall2_micro_regimes",
     "build_wall2_morphisms",
     "build_wall2_regimes",
     "build_wall3_handles",
     "build_wall3_regimes",
     "check_epoch_ai_bounds",
     "check_polyform_topology",
+    "exact_is_pseudoperfect",
+    "exact_proper_divisors",
+    "exact_syracuse_cycle_rational",
     "get_benchmark_context",
     "get_family_rules",
     "get_paper_gates",
@@ -105,6 +138,7 @@ __all__ = [
     "parse_heesch_sat_text",
     "run_benchmark_suite",
     "run_single_benchmark",
+    "run_twin_calibration",
     "verify_heesch_witness",
 ]
 
