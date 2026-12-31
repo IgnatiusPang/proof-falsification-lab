@@ -12,12 +12,21 @@ from .dead_end_ledger import DeadEndLedger, init_empty_catalogue
 from .domains import (
     PAPER_GATE_PROFILES,
     build_heesch_foil_gate,
+    build_measure_floor_morphisms,
+    build_wall3_handles,
+    build_wall3_regimes,
+    get_benchmark_context,
     get_family_rules,
     get_paper_gates,
+    list_benchmark_regime_ids,
     parse_heesch_sat_text,
+    run_benchmark_suite,
+    run_single_benchmark,
     verify_heesch_witness,
 )
 from .exact_algebra import TransferMatrixResolvent
+from .handle_corpus import parse_dead_end_catalogue, parse_wall3_family_ledger
+from .handle_synth import HandleSynthesisEngine
 from .lean_auditor import LeanAuditConfig, LeanKernelAuditor
 from .manuscript_auditor import ManuscriptAuditConfig, ManuscriptAuditor, audit_python_ast
 from .paper_gate import PaperGateAuditor, PaperGateSubmission
@@ -173,6 +182,88 @@ def _cmd_symbolic_matrix(args: argparse.Namespace) -> int:
     return 0 if res.exact_viols == 0 else 1
 
 
+def _cmd_handle_synth(args: argparse.Namespace) -> int:
+    if args.regime == "all":
+        suite = run_benchmark_suite(max_len=args.max_len)
+        payload = {
+            "collatz_conjecture_closed": False,
+            "wall3_q1_closed_ours": False,
+            "regime_count": len(suite),
+            "regimes": dict(map(lambda kv: (kv[0], kv[1].to_dict()), suite.items())),
+        }
+        print(json.dumps(payload, indent=2))
+        return 0
+    report = run_single_benchmark(args.regime, max_len=args.max_len)
+    print(report.to_json())
+    return 0
+
+
+def _cmd_handle_ablation(args: argparse.Namespace) -> int:
+    report = run_single_benchmark(args.regime, max_len=args.max_len)
+    payload: Dict[str, object] = {
+        "regime_id": report.regime_id,
+        "status": report.status,
+        "total_type_valid_proved": report.total_type_valid_proved,
+        "handle_only_survivors_proved": report.handle_only_survivors_proved,
+        "sat_count": len(report.sat_pipelines),
+        "ablation": list(map(lambda a: a.to_dict(), report.ablation)),
+    }
+    if args.ledger:
+        split = parse_wall3_family_ledger(pathlib.Path(args.ledger), cutoff_de=args.cutoff_de)
+        eng = HandleSynthesisEngine(build_measure_floor_morphisms())
+        pre_recs = tuple(filter(lambda r: r.epoch == "pre_cutoff", split.records))
+        curve = eng.chronological_information_curve(
+            build_wall3_regimes()["p3_a1"],
+            pre_recs,
+            build_wall3_handles(),
+            max_len=args.max_len,
+            use_primary_handle_only=True,
+        )
+        payload["corpus_split"] = split.to_dict(include_records=False)
+        payload["chronological_curve_summary"] = dict(
+            filter(lambda kv: kv[0] != "steps", curve.items())
+        )
+    if args.catalogue:
+        payload["catalogue_summary"] = parse_dead_end_catalogue(
+            pathlib.Path(args.catalogue),
+            cutoff_de=args.cutoff_de,
+        )
+    print(json.dumps(payload, indent=2))
+    return 0
+
+
+def _cmd_handle_redundancy(args: argparse.Namespace) -> int:
+    cand = tuple(filter(None, map(str.strip, args.candidate.split(","))))
+    exist_arg = tuple(filter(None, map(str.strip, args.existing.split(","))))
+    exist_ledger: Tuple[str, ...] = ()
+    if args.ledger:
+        split = parse_wall3_family_ledger(pathlib.Path(args.ledger), cutoff_de=args.cutoff_de)
+        killed = tuple(filter(lambda r: r.is_killed, split.records))
+        exist_ledger = tuple(
+            sorted(
+                frozenset(
+                    sum(
+                        map(
+                            lambda r: (r.primary_handle,) if args.primary_only else r.matched_handles,
+                            killed,
+                        ),
+                        (),
+                    )
+                )
+            )
+        )
+    eng, reg, handles = get_benchmark_context(args.regime)
+    res = eng.check_redundancy_alarm(
+        reg,
+        candidate_handle_ids=cand,
+        existing_handle_ids=exist_arg + exist_ledger,
+        handles=handles,
+        max_len=args.max_len,
+    )
+    print(json.dumps(res, indent=2))
+    return 1 if bool(res["alarm_triggered"]) else 0
+
+
 def _cmd_zenodo(args: argparse.Namespace) -> int:
     cfg = ZenodoConfig(
         root_dir=pathlib.Path(args.root).resolve(),
@@ -260,6 +351,34 @@ def build_parser() -> argparse.ArgumentParser:
     p_sym.add_argument("--label", default="matrix")
     p_sym.add_argument("--terms", type=int, default=8)
     p_sym.set_defaults(func=_cmd_symbolic_matrix)
+
+    p_hs = sub.add_parser("handle-synth", help="Run inverse-obstruction proof-architecture synthesis")
+    p_hs.add_argument(
+        "--regime",
+        default="all",
+        choices=("all",) + list_benchmark_regime_ids(),
+        help="Target regime identifier or 'all'",
+    )
+    p_hs.add_argument("--max-len", type=int, default=4, help="Maximum morphism pipeline length")
+    p_hs.set_defaults(func=_cmd_handle_synth)
+
+    p_ha = sub.add_parser("handle-ablation", help="Run drop-one-handle ablation and optional corpus replay")
+    p_ha.add_argument("--regime", default="p3_a1", choices=list_benchmark_regime_ids())
+    p_ha.add_argument("--max-len", type=int, default=4)
+    p_ha.add_argument("--ledger", default="", help="Optional path to wall3_q1_family_ledger.json")
+    p_ha.add_argument("--catalogue", default="", help="Optional path to DEAD_ENDS_AND_TREADMILL_CATALOGUE.md")
+    p_ha.add_argument("--cutoff-de", type=int, default=623, help="Temporal train/test DE cutoff")
+    p_ha.set_defaults(func=_cmd_handle_ablation)
+
+    p_hr = sub.add_parser("handle-redundancy", help="Run 0-bit handle redundancy alarm on candidate handles")
+    p_hr.add_argument("--regime", default="p3_a1", choices=list_benchmark_regime_ids())
+    p_hr.add_argument("--candidate", required=True, help="Comma-separated candidate handle IDs")
+    p_hr.add_argument("--existing", default="", help="Comma-separated already-active handle IDs")
+    p_hr.add_argument("--ledger", default="", help="Optional wall3_q1_family_ledger.json to hydrate active handles")
+    p_hr.add_argument("--cutoff-de", type=int, default=999999, help="DE cutoff when hydrating --ledger")
+    p_hr.add_argument("--primary-only", action="store_true", help="Hydrate only primary handle per killed family")
+    p_hr.add_argument("--max-len", type=int, default=4)
+    p_hr.set_defaults(func=_cmd_handle_redundancy)
 
     p_zen = sub.add_parser("zenodo", help="Bump semver metadata or package committed Git archives")
     p_zen.add_argument("--root", default=".")

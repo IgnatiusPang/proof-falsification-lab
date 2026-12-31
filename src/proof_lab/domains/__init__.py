@@ -11,6 +11,24 @@ from typing import Dict, Tuple
 
 from ..dead_end_ledger import DEFAULT_FAMILY_RULES
 from ..paper_gate import DEFAULT_PAPER_GATES, PaperGateQuestion
+from .handle_benchmarks import (
+    build_erdos470_handles,
+    build_erdos470_morphisms,
+    build_erdos470_regimes,
+    build_measure_floor_morphisms,
+    build_wall1c_handles,
+    build_wall1c_morphisms,
+    build_wall1c_regime,
+    build_wall2_handles,
+    build_wall2_morphisms,
+    build_wall2_regimes,
+    build_wall3_handles,
+    build_wall3_regimes,
+    get_benchmark_context,
+    list_benchmark_regime_ids,
+    run_benchmark_suite,
+    run_single_benchmark,
+)
 from .heesch import (
     DEFAULT_HEESCH_FOILS,
     HEESCH_FAMILY_RULES,
@@ -65,12 +83,28 @@ __all__ = [
     "HeeschTileSpec",
     "HeeschVerificationReport",
     "PAPER_GATE_PROFILES",
+    "build_erdos470_handles",
+    "build_erdos470_morphisms",
+    "build_erdos470_regimes",
     "build_heesch_foil_gate",
+    "build_measure_floor_morphisms",
+    "build_wall1c_handles",
+    "build_wall1c_morphisms",
+    "build_wall1c_regime",
+    "build_wall2_handles",
+    "build_wall2_morphisms",
+    "build_wall2_regimes",
+    "build_wall3_handles",
+    "build_wall3_regimes",
     "check_epoch_ai_bounds",
     "check_polyform_topology",
+    "get_benchmark_context",
     "get_family_rules",
     "get_paper_gates",
+    "list_benchmark_regime_ids",
     "parse_heesch_sat_text",
+    "run_benchmark_suite",
+    "run_single_benchmark",
     "verify_heesch_witness",
 ]
 

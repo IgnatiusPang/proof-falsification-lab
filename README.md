@@ -59,7 +59,8 @@ prooflab audit-ast src tests examples --max-lines 500
 | `proof_lab.manuscript_auditor` | `ManuscriptAuditConfig`, `ManuscriptAuditor`, `audit_python_ast`, `png_dpi` | Bidirectional `.tex`/`.md` to Lean line check, `DE-XXXX` refs, PNG `pHYs` DPI check, style hygiene, and AST zero-loop linter. |
 | `proof_lab.zenodo_release` | `ZenodoConfig`, `VersionBumper`, `GitArchivePackager`, `ZenodoPublisher` | Semver bumper, committed-tree `git archive` packager, and Concept-DOI Zenodo API client. |
 | `proof_lab.domains.heesch` | `HEESCH_PAPER_GATES`, `HEESCH_FAMILY_RULES`, `HeeschTileSpec`, `HeeschPatchWitness`, `build_heesch_foil_gate`, `verify_heesch_witness`, `parse_heesch_sat_text` | Pluggable Heesch-number domain pack: 6-gate paper profile, Foils H1--H5, and fail-closed stdlib polyform/corona verifier. |
-| `proof_lab.cli` | `build_parser`, `main` (`prooflab`) | Unified CLI exposing all workflows (`--profile heesch`, `heesch-verify`, `heesch-foils`). |
+| `proof_lab.handle_synth` | `AsymptoticRate`, `ProofMorphism`, `HandlePredicate`, `HandleSynthesisEngine`, `parse_wall3_family_ledger`, `run_benchmark_suite`, `get_benchmark_context` | Inverse-obstruction proof-architecture synthesis, symbolic asymptotic budget closure, drop-one-handle ablation, Minimal Unsatisfiable Core (MUS), and `0`-bit handle redundancy alarm across Wall 3, Wall 2, Wall 1C, and `Erdős #470`. |
+| `proof_lab.cli` | `build_parser`, `main` (`prooflab`) | Unified CLI exposing all workflows (`--profile heesch`, `heesch-verify`, `heesch-foils`, `handle-synth`, `handle-ablation`, `handle-redundancy`). |
 
 ## CLI Reference
 
@@ -74,11 +75,14 @@ prooflab audit-ast src tests examples --max-lines 500
 | `prooflab audit-lean` | `prooflab audit-lean ./lean4 --axiom-log AXIOM_AUDIT_LOG.txt --cone Main.lean` |
 | `prooflab audit-manuscript` | `prooflab audit-manuscript --files paper.tex README.md --python-files scripts/` |
 | `prooflab symbolic-matrix` | `prooflab symbolic-matrix --rows "1,1;1,0" --label no00 --terms 8` |
+| `prooflab handle-synth` | `prooflab handle-synth --regime all` (or `p3_a1`, `p5_twin`, `wall1c_positive_cycles`, `erdos470_odd_weird`) |
+| `prooflab handle-ablation` | `prooflab handle-ablation --regime p3_a1 --ledger wall3_q1_family_ledger.json --cutoff-de 623` |
+| `prooflab handle-redundancy` | `prooflab handle-redundancy --regime p5_twin --candidate H1_ABSTRACT_MARTINGALE_L2_BMO --ledger wall3_q1_family_ledger.json` |
 | `prooflab zenodo` | `prooflab zenodo --root . --slug my-repo --bump patch` or `--package-only` |
 
 ## Reusable AI Agent Skills
 
-Ready-to-copy, domain-agnostic skill definitions live in `agent_skills/` (`anti-treadmill-gate`, `falsification-lab`, `exact-dual-gate`, `heesch-falsification-gate`). Copy any folder into a new repository's `.agents/skills/` directory to reuse the same disciplined workflow across projects.
+Ready-to-copy, domain-agnostic skill definitions live in `agent_skills/` (`anti-treadmill-gate`, `falsification-lab`, `exact-dual-gate`, `heesch-falsification-gate`, `handle-redundancy-gate`). Copy any folder into a new repository's `.agents/skills/` directory to reuse the same disciplined workflow across projects.
 
 ## Running Tests & Audits
 
