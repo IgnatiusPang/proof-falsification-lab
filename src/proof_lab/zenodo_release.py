@@ -197,7 +197,20 @@ class ZenodoPublisher:
         if deposition_id:
             return self._request_json("GET", f"{base}/{deposition_id}")
         if self._cfg.concept_recid:
-            resp = self._request_json("POST", f"{base}/{self._cfg.concept_recid}/actions/newversion")
+            items = self._request_json("GET", f"{base}?size=100")
+            matching = tuple(
+                filter(
+                    lambda d: isinstance(d, dict) and str(d.get("conceptrecid", "")) == self._cfg.concept_recid,
+                    items if isinstance(items, list) else (),
+                )
+            )
+            published = tuple(filter(lambda d: bool(d.get("submitted")), matching))
+            parent_id = (
+                str(max(published, key=lambda d: int(d["id"]))["id"])
+                if published
+                else self._cfg.concept_recid
+            )
+            resp = self._request_json("POST", f"{base}/{parent_id}/actions/newversion")
             draft_url = str(resp["links"]["latest_draft"])  # type: ignore[index]
             return self._request_json("GET", draft_url)
         return self._request_json("POST", base, {})
