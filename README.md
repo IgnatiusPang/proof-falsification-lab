@@ -58,14 +58,17 @@ prooflab audit-ast src tests examples --max-lines 500
 | `proof_lab.lean_auditor` | `LeanAuditConfig`, `LeanKernelAuditor`, `parse_axiom_log` | Lean 4 axiom allowlist, forbidden-tactic scanner, file-size ceiling, and import-cone stats. |
 | `proof_lab.manuscript_auditor` | `ManuscriptAuditConfig`, `ManuscriptAuditor`, `audit_python_ast`, `png_dpi` | Bidirectional `.tex`/`.md` to Lean line check, `DE-XXXX` refs, PNG `pHYs` DPI check, style hygiene, and AST zero-loop linter. |
 | `proof_lab.zenodo_release` | `ZenodoConfig`, `VersionBumper`, `GitArchivePackager`, `ZenodoPublisher` | Semver bumper, committed-tree `git archive` packager, and Concept-DOI Zenodo API client. |
-| `proof_lab.cli` | `build_parser`, `main` (`prooflab`) | Unified CLI exposing all workflows. |
+| `proof_lab.domains.heesch` | `HEESCH_PAPER_GATES`, `HEESCH_FAMILY_RULES`, `HeeschTileSpec`, `HeeschPatchWitness`, `build_heesch_foil_gate`, `verify_heesch_witness`, `parse_heesch_sat_text` | Pluggable Heesch-number domain pack: 6-gate paper profile, Foils H1--H5, and fail-closed stdlib polyform/corona verifier. |
+| `proof_lab.cli` | `build_parser`, `main` (`prooflab`) | Unified CLI exposing all workflows (`--profile heesch`, `heesch-verify`, `heesch-foils`). |
 
 ## CLI Reference
 
 | Command | Example |
 | :--- | :--- |
 | `prooflab init-project` | `prooflab init-project ./study --name "Study"` |
-| `prooflab paper-gate` | `prooflab paper-gate --template` or `--spec candidate.json` |
+| `prooflab paper-gate` | `prooflab paper-gate --profile heesch --template` or `--spec candidate.json` |
+| `prooflab heesch-verify` | `prooflab heesch-verify witness.json` (or `.heesch` plain-text witness) |
+| `prooflab heesch-foils` | `prooflab heesch-foils` (lists Foils H1--H5 & positive controls) |
 | `prooflab dead-end` | `prooflab dead-end next|stats|sync --catalogue DEAD_ENDS_CATALOGUE.md [--mirror M]` |
 | `prooflab audit-ast` | `prooflab audit-ast src tests examples --max-lines 500` |
 | `prooflab audit-lean` | `prooflab audit-lean ./lean4 --axiom-log AXIOM_AUDIT_LOG.txt --cone Main.lean` |
@@ -75,7 +78,7 @@ prooflab audit-ast src tests examples --max-lines 500
 
 ## Reusable AI Agent Skills
 
-Ready-to-copy, domain-agnostic skill definitions live in `agent_skills/` (`anti-treadmill-gate`, `falsification-lab`, `exact-dual-gate`). Copy any folder into a new repository's `.agents/skills/` directory to reuse the same disciplined workflow across projects.
+Ready-to-copy, domain-agnostic skill definitions live in `agent_skills/` (`anti-treadmill-gate`, `falsification-lab`, `exact-dual-gate`, `heesch-falsification-gate`). Copy any folder into a new repository's `.agents/skills/` directory to reuse the same disciplined workflow across projects.
 
 ## Running Tests & Audits
 

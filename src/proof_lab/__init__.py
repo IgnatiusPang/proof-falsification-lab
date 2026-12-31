@@ -19,6 +19,24 @@ from .dead_end_ledger import (
     DeadEndLedger,
     init_empty_catalogue,
 )
+from .domains import (
+    DEFAULT_HEESCH_FOILS,
+    FAMILY_RULE_PROFILES,
+    HEESCH_FAMILY_RULES,
+    HEESCH_PAPER_GATES,
+    HeeschPatchWitness,
+    HeeschPlacement,
+    HeeschTileSpec,
+    HeeschVerificationReport,
+    PAPER_GATE_PROFILES,
+    build_heesch_foil_gate,
+    check_epoch_ai_bounds,
+    check_polyform_topology,
+    get_family_rules,
+    get_paper_gates,
+    parse_heesch_sat_text,
+    verify_heesch_witness,
+)
 from .exact_algebra import (
     ExactRatDualCertificate,
     HAS_SCIPY,
@@ -78,7 +96,7 @@ from .zenodo_release import (
     ZenodoPublisher,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "BaseDomainAnalyzer",
@@ -86,6 +104,7 @@ __all__ = [
     "BaseSymbolicEngine",
     "DEFAULT_ALLOWED_AXIOMS",
     "DEFAULT_FAMILY_RULES",
+    "DEFAULT_HEESCH_FOILS",
     "DEFAULT_PAPER_GATES",
     "DEFAULT_US_SPELLING_PATTERNS",
     "DeadEndEntry",
@@ -93,6 +112,7 @@ __all__ = [
     "ExactRatDualCertificate",
     "ExperimentRecord",
     "ExperimentRegistry",
+    "FAMILY_RULE_PROFILES",
     "FoilCase",
     "FoilCaseResult",
     "FoilGate",
@@ -101,6 +121,12 @@ __all__ = [
     "GitArchivePackager",
     "HAS_SCIPY",
     "HAS_SYMPY",
+    "HEESCH_FAMILY_RULES",
+    "HEESCH_PAPER_GATES",
+    "HeeschPatchWitness",
+    "HeeschPlacement",
+    "HeeschTileSpec",
+    "HeeschVerificationReport",
     "Hypothesis",
     "LeanAuditConfig",
     "LeanAuditReport",
@@ -109,6 +135,7 @@ __all__ = [
     "ManuscriptAuditConfig",
     "ManuscriptAuditReport",
     "ManuscriptAuditor",
+    "PAPER_GATE_PROFILES",
     "PaperGateAuditor",
     "PaperGateQuestion",
     "PaperGateReport",
@@ -129,16 +156,23 @@ __all__ = [
     "ZenodoPublisher",
     "__version__",
     "audit_python_ast",
+    "build_heesch_foil_gate",
+    "check_epoch_ai_bounds",
+    "check_polyform_topology",
     "exact_det",
+    "get_family_rules",
+    "get_paper_gates",
     "init_empty_catalogue",
     "log2_rational_bounds",
     "mean_float",
     "parse_axiom_log",
+    "parse_heesch_sat_text",
     "png_dpi",
     "rref_rank",
     "sample_seeded",
     "solve_and_certify_lp",
     "verify_exact_rat_lp_dual",
+    "verify_heesch_witness",
 ]
 
 # APAF Bioinformatics | __init__.py | Approved | 2026-12-21

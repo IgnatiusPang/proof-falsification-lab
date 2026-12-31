@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "proof-falsification-lab"
-version = "0.1.0"
+version = "0.2.0"
 description = "Domain-agnostic falsification funnel, adversarial foil gate, exact rational dual verifier, Lean 4 axiom auditor, and manuscript-to-proof sync engine."
 readme = "README.md"
 requires-python = ">=3.9"

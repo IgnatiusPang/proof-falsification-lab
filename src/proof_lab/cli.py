@@ -9,6 +9,14 @@ import sys
 from typing import Dict, Optional, Sequence, Tuple
 
 from .dead_end_ledger import DeadEndLedger, init_empty_catalogue
+from .domains import (
+    PAPER_GATE_PROFILES,
+    build_heesch_foil_gate,
+    get_family_rules,
+    get_paper_gates,
+    parse_heesch_sat_text,
+    verify_heesch_witness,
+)
 from .exact_algebra import TransferMatrixResolvent
 from .lean_auditor import LeanAuditConfig, LeanKernelAuditor
 from .manuscript_auditor import ManuscriptAuditConfig, ManuscriptAuditor, audit_python_ast
@@ -29,7 +37,8 @@ def _cmd_init_project(args: argparse.Namespace) -> int:
     init_empty_catalogue(target / "DEAD_ENDS_CATALOGUE.md", name)
     ws_path = target / "PAPER_GATE_WORKSHEET.md"
     if not ws_path.exists():
-        ws_path.write_text(PaperGateAuditor().render_worksheet_markdown(), encoding="utf-8")
+        gates = get_paper_gates(getattr(args, "profile", "default"))
+        ws_path.write_text(PaperGateAuditor(gates).render_worksheet_markdown(), encoding="utf-8")
     rm_path = target / "README.md"
     if not rm_path.exists():
         rm_path.write_text(
@@ -48,7 +57,7 @@ def _cmd_init_project(args: argparse.Namespace) -> int:
 
 
 def _cmd_paper_gate(args: argparse.Namespace) -> int:
-    auditor = PaperGateAuditor()
+    auditor = PaperGateAuditor(get_paper_gates(getattr(args, "profile", "default")))
     if args.template:
         print(auditor.render_worksheet_markdown())
         return 0
@@ -67,7 +76,8 @@ def _cmd_dead_end(args: argparse.Namespace) -> int:
         print(ledger.next_id())
         return 0
     if args.action == "stats":
-        print(ledger.format_taxonomy_markdown())
+        rules = get_family_rules(getattr(args, "profile", "default"))
+        print(ledger.format_taxonomy_markdown(rules))
         return 0
     if args.action == "sync":
         if not args.mirror:
@@ -77,6 +87,34 @@ def _cmd_dead_end(args: argparse.Namespace) -> int:
         print(json.dumps(res, indent=2))
         return 0 if bool(res["in_sync"]) else 1
     return 2
+
+
+def _cmd_heesch_verify(args: argparse.Namespace) -> int:
+    raw = pathlib.Path(args.witness).read_text(encoding="utf-8")
+    report = verify_heesch_witness(parse_heesch_sat_text(raw))
+    print(report.to_json())
+    return 0 if report.passed else 1
+
+
+def _cmd_heesch_foils(args: argparse.Namespace) -> int:
+    gate = build_heesch_foil_gate()
+    payload = {
+        "total_cases": len(gate.cases),
+        "cases": list(
+            map(
+                lambda c: {
+                    "name": c.name,
+                    "family": c.family,
+                    "expected_forbid": c.expected_forbid,
+                    "is_primitive": c.is_primitive,
+                    "tile": c.item.to_dict(),
+                },
+                gate.cases,
+            )
+        ),
+    }
+    print(json.dumps(payload, indent=2))
+    return 0
 
 
 def _cmd_audit_ast(args: argparse.Namespace) -> int:
@@ -163,21 +201,33 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    profiles = tuple(sorted(PAPER_GATE_PROFILES))
+
     p_init = sub.add_parser("init-project", help="Scaffold a new problem-agnostic falsification workspace")
     p_init.add_argument("dir", help="Target directory path")
     p_init.add_argument("--name", default="", help="Optional project name")
+    p_init.add_argument("--profile", choices=profiles, default="default", help="Paper-gate profile")
     p_init.set_defaults(func=_cmd_init_project)
 
     p_gate = sub.add_parser("paper-gate", help="Audit a JSON submission or emit a blank 6-gate worksheet")
     p_gate.add_argument("--template", action="store_true", help="Print blank Markdown intake worksheet")
     p_gate.add_argument("--spec", default="", help="Path to JSON PaperGateSubmission file")
+    p_gate.add_argument("--profile", choices=profiles, default="default", help="Gate profile (default or heesch)")
     p_gate.set_defaults(func=_cmd_paper_gate)
 
     p_de = sub.add_parser("dead-end", help="Manage a permanent DE-XXXX Markdown dead-end catalogue")
     p_de.add_argument("action", choices=("next", "stats", "sync"))
     p_de.add_argument("--catalogue", required=True, help="Path to primary DEAD_ENDS_CATALOGUE.md")
     p_de.add_argument("--mirror", default="", help="Path to mirror catalogue (for 'sync')")
+    p_de.add_argument("--profile", choices=profiles, default="default", help="Taxonomy profile (default or heesch)")
     p_de.set_defaults(func=_cmd_dead_end)
+
+    p_hv = sub.add_parser("heesch-verify", help="Verify a Heesch polyform and corona witness file (JSON or heesch-sat)")
+    p_hv.add_argument("witness", help="Path to JSON or plain-text heesch-sat witness file")
+    p_hv.set_defaults(func=_cmd_heesch_verify)
+
+    p_hf = sub.add_parser("heesch-foils", help="Print canonical Heesch adversarial foils (H1..H5) and controls")
+    p_hf.set_defaults(func=_cmd_heesch_foils)
 
     p_ast = sub.add_parser("audit-ast", help="Audit Python files for zero loops and hygiene")
     p_ast.add_argument("paths", nargs="+", help="Python files or directories")
