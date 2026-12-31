@@ -8,10 +8,10 @@ on:
 
 jobs:
   test-and-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
-        python-version: ["3.9", "3.12"]
+        python-version: ["3.9", "3.12", "3.13"]
         extras: ["stdlib", "all"]
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,9 @@ jobs:
         run: python -m unittest discover -s tests -t . -p "test_*.py" -v
       - name: Run zero-loop AST audit
         run: prooflab audit-ast src tests examples --max-lines 500
-      - name: Run worked examples
+      - name: Run worked examples & CLI smoke
         run: |
           python examples/number_theory_demo.py
           python examples/graph_motif_demo.py
+          python examples/heesch_demo.py
+          prooflab handle-synth --regime p3_a1 > /dev/null
