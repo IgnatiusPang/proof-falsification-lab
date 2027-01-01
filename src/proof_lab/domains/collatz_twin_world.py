@@ -46,6 +46,50 @@ def exact_syracuse_cycle_rational(
     return (c_num, denom, x0)
 
 
+def _v2_pos(n: int) -> int:
+    val = abs(int(n))
+    if val == 0:
+        return 0
+    return (val & -val).bit_length() - 1
+
+
+def _primitive_cycle_descriptors(c: int, valuations: Tuple[int, ...], x0: Fraction) -> Dict[str, object]:
+    m = len(valuations)
+    mean_v = float(sum(valuations)) / float(m) if m > 0 else 0.0
+    val_var = (
+        sum(map(lambda a: (float(a) - mean_v) ** 2, valuations)) / float(m)
+        if m > 0
+        else 0.0
+    )
+    if x0.denominator != 1 or m == 0:
+        return {
+            "prim_c": c,
+            "prim_x0": 0,
+            "lsb_carry_run_mean": 0.0,
+            "bit_width_span": 0,
+            "val_var": round(val_var, 6),
+        }
+    g = math.gcd(abs(int(x0.numerator)), abs(int(c))) if c != 0 else 1
+    prim_c = int(c) // g
+    prim_x0 = int(x0.numerator) // g
+
+    def _adv(acc: Tuple[int, Tuple[int, ...]], a_j: int) -> Tuple[int, Tuple[int, ...]]:
+        cur, seen = acc
+        nxt = (3 * cur + prim_c) >> a_j
+        return (nxt, seen + (cur,))
+
+    _end, states = functools.reduce(_adv, valuations, (prim_x0, ()))
+    carry_runs = tuple(map(lambda s: _v2_pos(s + 1), states))
+    bit_lens = tuple(map(lambda s: abs(s).bit_length(), states))
+    return {
+        "prim_c": prim_c,
+        "prim_x0": prim_x0,
+        "lsb_carry_run_mean": round(float(sum(carry_runs)) / float(m), 6),
+        "bit_width_span": max(bit_lens) - min(bit_lens),
+        "val_var": round(val_var, 6),
+    }
+
+
 def _make_cycle_instance(
     inst_id: str,
     role: str,
@@ -58,25 +102,28 @@ def _make_cycle_instance(
     m = len(valuations)
     total_s = sum(valuations)
     hmin2_runs = len(tuple(filter(lambda a: a == 1, valuations)))
+    desc_map = _primitive_cycle_descriptors(c, valuations, x0)
+    payload: Dict[str, object] = {
+        "c": c,
+        "valuations": valuations,
+        "m": m,
+        "S": total_s,
+        "C_num": c_num,
+        "D": denom,
+        "x0_num": x0.numerator,
+        "x0_den": x0.denominator,
+        "x0_float": float(x0),
+        "is_integer": (x0.denominator == 1),
+        "hmin2_frac": float(hmin2_runs) / float(m) if m > 0 else 0.0,
+    }
+    payload.update(desc_map)
     return TwinInstance(
         instance_id=inst_id,
         scale=total_s,
         role=role,
         gauge_partner_id=gauge_partner_id,
         description=description,
-        payload={
-            "c": c,
-            "valuations": valuations,
-            "m": m,
-            "S": total_s,
-            "C_num": c_num,
-            "D": denom,
-            "x0_num": x0.numerator,
-            "x0_den": x0.denominator,
-            "x0_float": float(x0),
-            "is_integer": (x0.denominator == 1),
-            "hmin2_frac": float(hmin2_runs) / float(m) if m > 0 else 0.0,
-        },
+        payload=payload,
     )
 
 
@@ -93,9 +140,9 @@ def build_wall1c_twin_sandbox() -> TwinWorldSandbox:
         _make_cycle_instance("twin_3xp5_at_19", "adversarial_twin", 5, (1, 1, 3), description="Genuine 3x+5 positive cycle at x0 = 19"),
         _make_cycle_instance("twin_3xp5_at_23", "adversarial_twin", 5, (1, 2, 2), description="Genuine 3x+5 positive cycle at x0 = 23"),
         _make_cycle_instance("twin_wEvader_Z6_23over5", "adversarial_twin", 1, (1, 2, 2), description="Exact Z_(6) positive rational 3x+1 cycle x0 = 23/5"),
-        # Odd-c rescaled gauge twins (9x copy of 3x+5@19 -> 3x+45@171; 45x copy of c=1 target S=5 -> c=45)
+        # Odd-c rescaled gauge twins (9x copy of 3x+5@19 -> 3x+45@171; 49x coprime copy of c=1 target S=5 -> x0=931/5)
         _make_cycle_instance("gauge_3xp45_at_171", "rescaled_gauge", 45, (1, 1, 3), gauge_partner_id="twin_3xp5_at_19", description="9x gauge-rescaled copy of 3x+5@19"),
-        _make_cycle_instance("gauge_w3p1_c45_S5", "rescaled_gauge", 45, (1, 1, 3), gauge_partner_id="target_w3p1_S5", description="45x odd-c gauge-rescaled copy of 3x+1 target word (m=3, S=5, x0=171)"),
+        _make_cycle_instance("gauge_w3p1_c49_S5", "rescaled_gauge", 49, (1, 1, 3), gauge_partner_id="target_w3p1_S5", description="49x coprime odd-c gauge-rescaled copy of 3x+1 target word (m=3, S=5, x0=931/5=186.2)"),
         # Champion positive controls (genuine 3x+1 odd-c scaled target & non-cycle high-excursion starts)
         TwinInstance("champ_27", 111, "champion_control", {"c": 1, "x0_float": 27.0, "m": 41, "S": 111, "hmin2_frac": 0.48, "is_integer": True, "D": 1}, description="Collatz champion n = 27"),
         TwinInstance("champ_703", 170, "champion_control", {"c": 1, "x0_float": 703.0, "m": 62, "S": 170, "hmin2_frac": 0.51, "is_integer": True, "D": 1}, description="Collatz champion n = 703"),
@@ -260,4 +307,4 @@ __all__ = [
     "run_twin_calibration",
 ]
 
-# APAF Bioinformatics | collatz_twin_world.py | Approved | 2027-01-01
+# APAF Bioinformatics | collatz_twin_world.py | Approved | 2027-01-02

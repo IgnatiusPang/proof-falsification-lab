@@ -61,7 +61,8 @@ prooflab audit-ast src tests examples --max-lines 500
 | `proof_lab.domains.heesch` | `HEESCH_PAPER_GATES`, `HEESCH_FAMILY_RULES`, `HeeschTileSpec`, `HeeschPatchWitness`, `build_heesch_foil_gate`, `verify_heesch_witness`, `parse_heesch_sat_text` | Pluggable Heesch-number domain pack: 6-gate paper profile, Foils H1--H5, and fail-closed stdlib polyform/corona verifier. |
 | `proof_lab.handle_synth` | `AsymptoticRate`, `ProofMorphism`, `HandlePredicate`, `HandleSynthesisEngine`, `parse_wall3_family_ledger`, `run_benchmark_suite`, `get_benchmark_context` | Inverse-obstruction proof-architecture synthesis, symbolic asymptotic budget closure, drop-one-handle ablation, Minimal Unsatisfiable Core (MUS), and `0`-bit handle redundancy alarm across Wall 3, Wall 2, Wall 1C, and `Erdős #470`. |
 | `proof_lab.micro_morphisms` & `bridge_interp` & `lit_compiler` & `twin_world_cegis` & `auto_handle` | `synthesise_hybrid_bridges`, `get_bridge_ladder`, `compile_theorem_card`, `test_card_against_regime`, `TwinWorldSandbox`, `run_twin_calibration`, `distil_from_twin_verdict` | Open-shelf discovery loop (`v0.4.0`): `1-Bridge-Away` micro-morphism hybrid search, quantitative stepping-stone ladders, caveat-aware external theorem compiler, exact Twin-World CEGIS sandbox, and `0`-bit auto-handle distillation. |
-| `proof_lab.cli` | `build_parser`, `main` (`prooflab`) | Unified CLI exposing all workflows (`heesch-*`, `handle-*`, `micro-synth`, `bridge-ladder`, `lit-spec`, `twin-sieve`, `auto-handle`). |
+| `proof_lab.cegis_expr` & `cegis_evolve` & `domains.collatz_plus1_evolve` | `ExprNode`, `audit_ast_stage0`, `fit_exact_rational_combination`, `run_coevolutionary_cegis`, `run_mode1_positivity_coevolution`, `run_baby_b_asymmetric_majorant_coevolution` | Zero-quota co-evolutionary CEGIS discovery (`v0.5.0`): MAP-Elites AST evolution with Stage 0 coboundary/cheat blocking, exact `Fraction` inner-loop weight fitting, Player-2 adversarial holdout hunting, Mode I positivity sandbox, and certified mod-`2^B` window majorants. |
+| `proof_lab.cli` | `build_parser`, `main` (`prooflab`) | Unified CLI exposing all workflows (`heesch-*`, `handle-*`, `micro-synth`, `bridge-ladder`, `lit-spec`, `twin-sieve`, `auto-handle`, `cegis-evolve`). |
 
 ## CLI Reference
 
@@ -82,7 +83,8 @@ prooflab audit-ast src tests examples --max-lines 500
 | `prooflab micro-synth` | `prooflab micro-synth --regime wall1c_micro` (or `wall2_micro_eff`, `wall2_micro_full`) |
 | `prooflab bridge-ladder` | `prooflab bridge-ladder --regime wall2_micro_eff` (emits `PaperGate` + `RapidTriage` rung schemas) |
 | `prooflab lit-spec` | `prooflab lit-spec --regime p5_twin [--card eberhard_varju_2021]` (query briefs & Wall XII caveat audit) |
-| `prooflab twin-sieve` | `prooflab twin-sieve --domain collatz_wall1c` (or `erdos470`, exact `int`/`Fraction` CEGIS sandbox) |
+| `prooflab twin-sieve` | `prooflab twin-sieve --domain collatz_wall1c` (or `collatz_wall1c_multiscale`, `collatz_wall2`, `collatz_wall3`, `collatz_plus1_mode1`, `erdos470`) |
+| `prooflab cegis-evolve` | `prooflab cegis-evolve --profile mode1_positivity --generations 25 --rounds 3` (or `--profile baby_b_halo`) |
 | `prooflab auto-handle` | `prooflab auto-handle --domain collatz_wall1c --existing H_W1C_SIGN_SYMMETRY` (`0`-bit-gated distillation) |
 | `prooflab zenodo` | `prooflab zenodo --root . --slug my-repo --bump patch` or `--package-only` |
 
@@ -114,4 +116,4 @@ PYTHONPATH=src python3 examples/graph_motif_demo.py
 
 Licensed under the [Apache License, Version 2.0](LICENSE). If you use this toolkit, please cite [CITATION.cff](CITATION.cff) (Zenodo Concept DOI `10.5281/zenodo.25548622`, `v0.3.0` Version DOI `10.5281/zenodo.25838433`; see [references.md](references.md)). Extracted from [`collatz-lean4-draft-manuscripts`](references.md) (Zenodo Concept DOI `10.5281/zenodo.24750297`).
 
-<!-- APAF Bioinformatics | README.md | Approved | 2027-01-01 -->
+<!-- APAF Bioinformatics | README.md | Approved | 2027-01-02 -->

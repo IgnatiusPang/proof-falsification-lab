@@ -17,8 +17,9 @@ Extends `collatz_twin_world` across all three Collatz research walls:
 from __future__ import annotations
 
 from fractions import Fraction
+import functools
 import math
-from typing import Tuple
+from typing import Dict, Tuple
 
 from ..twin_world_cegis import (
     CandidateInvariant,
@@ -27,6 +28,7 @@ from ..twin_world_cegis import (
     TwinWorldSandbox,
 )
 from .collatz_twin_world import (
+    _primitive_cycle_descriptors,
     build_wall1c_calibration_candidates,
     exact_syracuse_cycle_rational,
     run_twin_calibration,
@@ -45,25 +47,28 @@ def _cycle_inst(
     m = len(valuations)
     total_s = sum(valuations)
     hmin2_runs = len(tuple(filter(lambda a: a == 1, valuations)))
+    desc_map = _primitive_cycle_descriptors(c, valuations, x0)
+    payload: Dict[str, object] = {
+        "c": c,
+        "valuations": valuations,
+        "m": m,
+        "S": total_s,
+        "C_num": c_num,
+        "D": denom,
+        "x0_num": x0.numerator,
+        "x0_den": x0.denominator,
+        "x0_float": float(x0),
+        "is_integer": (x0.denominator == 1),
+        "hmin2_frac": float(hmin2_runs) / float(m) if m > 0 else 0.0,
+    }
+    payload.update(desc_map)
     return TwinInstance(
         instance_id=inst_id,
         scale=total_s,
         role=role,
         gauge_partner_id=gauge_partner_id,
         description=description,
-        payload={
-            "c": c,
-            "valuations": valuations,
-            "m": m,
-            "S": total_s,
-            "C_num": c_num,
-            "D": denom,
-            "x0_num": x0.numerator,
-            "x0_den": x0.denominator,
-            "x0_float": float(x0),
-            "is_integer": (x0.denominator == 1),
-            "hmin2_frac": float(hmin2_runs) / float(m) if m > 0 else 0.0,
-        },
+        payload=payload,
     )
 
 
@@ -107,9 +112,9 @@ def build_wall1c_multiscale_twin_sandbox() -> TwinWorldSandbox:
             {"c": -23, "m": 17, "S": 27, "D": -23, "x0_float": 4351.0, "is_integer": True, "hmin2_frac": 0.647059},
             description="Aperiodic 3x-23 glide foil at 4351",
         ),
-        # Odd-c rescaled gauge twins catching G2 cheats at multiple scales
+        # Odd-c rescaled gauge twins catching G2 cheats at multiple scales (coprime c=49 avoids c=45 collision)
         _cycle_inst("gauge_3xp45_at_171", "rescaled_gauge", 45, (1, 1, 3), "twin_3xp5_at_19", "9x gauge copy of 3x+5@19"),
-        _cycle_inst("gauge_w3p1_c45_S5", "rescaled_gauge", 45, (1, 1, 3), "target_w3p1_S5", "45x gauge copy of target S=5"),
+        _cycle_inst("gauge_w3p1_c49_S5", "rescaled_gauge", 49, (1, 1, 3), "target_w3p1_S5", "49x coprime gauge copy of target S=5 (x0=931/5)"),
         _cycle_inst("gauge_w3p1_c9_S27", "rescaled_gauge", 9, val_t27, "target_w3p1_S27", "9x gauge copy of target S=27"),
         # Must-pass 3x+1 champion controls
         TwinInstance("champ_27", 111, "champion_control", {"c": 1, "x0_float": 27.0, "m": 41, "S": 111, "hmin2_frac": 0.48, "is_integer": True, "D": 1}, description="Collatz champion n=27"),
@@ -200,8 +205,163 @@ def build_wall3_calibration_candidates() -> Tuple[CandidateInvariant, ...]:
     )
 
 
+def _shortcut_strict_depth(a_val: int, c_val: int, x0_num: int, x0_den: int, max_cap: int) -> int:
+    x0 = Fraction(x0_num, x0_den)
+
+    def _step(acc: Tuple[Fraction, int, bool], t: int) -> Tuple[Fraction, int, bool]:
+        cur, depth, alive = acc
+        if not alive:
+            return acc
+        nxt = (a_val * cur + c_val) / 2 if (int(cur.numerator) % 2 != 0) else (cur / 2)
+        if nxt <= x0:
+            return (nxt, t - 1, False)
+        return (nxt, t, True)
+
+    _end, depth, _alive = functools.reduce(_step, range(1, max_cap + 1), (x0, 0, True))
+    return depth
+
+
+def _mode1_payload_from_steps(
+    c_val: int,
+    x0_float: float,
+    even_us: Tuple[float, ...],
+    odd_us: Tuple[float, ...],
+    horizon: int,
+) -> Dict[str, object]:
+    n_even = len(even_us)
+    n_odd = len(odd_us)
+    sum_even = lambda k: sum(map(lambda u: 1.0 / (u + float(k)), even_us))
+    sum_odd = lambda k: sum(map(lambda u: 1.0 / (u + float(k)), odd_us))
+    recip_even_0 = sum_even(0)
+    return {
+        "L": float(horizon),
+        "even_count": float(n_even),
+        "odd_count": float(n_odd),
+        "even_frac": float(n_even) / float(horizon) if horizon > 0 else 0.0,
+        "sum_recip_even_s0": recip_even_0,
+        "sum_recip_even_s1": sum_even(1),
+        "sum_recip_even_s2": sum_even(2),
+        "sum_recip_even_s3": sum_even(3),
+        "sum_recip_odd_s0": sum_odd(0),
+        "sum_recip_odd_s1": sum_odd(1),
+        "sum_recip_odd_s2": sum_odd(2),
+        "log_L_plus3_div3": math.log(float(horizon + 3) / 3.0),
+        "log_L_plus1": math.log(float(horizon + 1)),
+        "min_even_u": min(even_us) if n_even > 0 else 0.0,
+        "harmonic_even_mean": (float(n_even) / recip_even_0) if recip_even_0 > 0.0 else 0.0,
+        "c": c_val,
+        "x0_float": x0_float,
+    }
+
+
+def _trajectory_mode1_inst(
+    inst_id: str,
+    role: str,
+    a_val: int,
+    c_val: int,
+    x0_num: int,
+    x0_den: int,
+    horizon: int,
+    gauge_partner_id: str = "",
+    description: str = "",
+    require_strict_ballot: bool = False,
+) -> TwinInstance:
+    """Build a sign-blind `|c|`-normalised shortcut trajectory instance for Mode I."""
+    abs_c = float(max(1, abs(c_val)))
+    eff_h = (
+        min(horizon, _shortcut_strict_depth(a_val, c_val, x0_num, x0_den, horizon))
+        if require_strict_ballot
+        else horizon
+    )
+    x0 = Fraction(x0_num, x0_den)
+
+    def _step(
+        acc: Tuple[Fraction, Tuple[float, ...], Tuple[float, ...]],
+        _t: int,
+    ) -> Tuple[Fraction, Tuple[float, ...], Tuple[float, ...]]:
+        cur, ev_u, od_u = acc
+        u_val = float(cur) / abs_c
+        if int(cur.numerator) % 2 != 0:
+            nxt = (a_val * cur + c_val) / 2
+            return (nxt, ev_u, od_u + (u_val,))
+        nxt = cur / 2
+        return (nxt, ev_u + (u_val,), od_u)
+
+    _end, even_us, odd_us = functools.reduce(_step, range(eff_h), (x0, (), ()))
+    payload = _mode1_payload_from_steps(c_val, float(x0), even_us, odd_us, eff_h)
+    return TwinInstance(
+        instance_id=inst_id,
+        scale=eff_h,
+        role=role,
+        gauge_partner_id=gauge_partner_id,
+        description=description,
+        payload=payload,
+    )
+
+
+def _soliton617_mode1_inst(inst_id: str, horizon: int, description: str) -> TwinInstance:
+    half = horizon // 2
+    other = horizon - half
+    even_us = tuple(map(lambda _i: 4.0 / 3.0, range(half)))
+    odd_us = tuple(map(lambda _i: 2.0 / 3.0, range(other)))
+    payload = _mode1_payload_from_steps(1, 2.0 / 3.0, even_us, odd_us, horizon)
+    return TwinInstance(
+        instance_id=inst_id,
+        scale=horizon,
+        role="adversarial_twin",
+        description=description,
+        payload=payload,
+    )
+
+
+def build_plus1_mode1_positivity_sandbox() -> TwinWorldSandbox:
+    """Build Mode I (`c > 0`) sign-blind strict-ballot positivity Twin-World sandbox."""
+    instances: Tuple[TwinInstance, ...] = (
+        _trajectory_mode1_inst("m1_target_7_L6", "target", 3, 1, 7, 1, 6, description="3x+1 low-height strict-ballot x0=7, L=6", require_strict_ballot=True),
+        _trajectory_mode1_inst("m1_target_27_L48", "target", 3, 1, 27, 1, 48, description="3x+1 strict-ballot x0=27, L=48", require_strict_ballot=True),
+        _trajectory_mode1_inst("m1_target_27_L58", "target", 3, 1, 27, 1, 58, description="3x+1 strict-ballot x0=27, L=58", require_strict_ballot=True),
+        _trajectory_mode1_inst("m1_target_703_L80", "target", 3, 1, 703, 1, 80, description="3x+1 strict-ballot x0=703, L=80", require_strict_ballot=True),
+        _trajectory_mode1_inst("m1_target_10087_L104", "target", 3, 1, 10087, 1, 104, description="3x+1 strict-ballot x0=10087, L=104", require_strict_ballot=True),
+        _trajectory_mode1_inst("m1_twin_3xm1_at1_L48", "adversarial_twin", 3, -1, 1, 1, 48, description="3x-1 fixed point at x0=1, L=48"),
+        _trajectory_mode1_inst("m1_twin_3xm1_at5_L150", "adversarial_twin", 3, -1, 5, 1, 150, description="3x-1 cycle at x0=5, L=150"),
+        _trajectory_mode1_inst("m1_twin_3xm1_at17_L1080", "adversarial_twin", 3, -1, 17, 1, 1080, description="3x-1 cycle at x0=17, L=1080"),
+        _trajectory_mode1_inst("m1_twin_5xp1_at13_L600", "adversarial_twin", 5, 1, 13, 1, 600, description="5x+1 cycle at x0=13, L=600"),
+        _soliton617_mode1_inst("m1_twin_soliton617_L48", 48, "SB #617 stationary (2/3, 4/3) rational soliton, L=48"),
+        _trajectory_mode1_inst("m1_gauge_27_c9_L58", "rescaled_gauge", 3, 9, 243, 1, 58, gauge_partner_id="m1_target_27_L58", description="9x rescaled 3x+9@243 gauge copy", require_strict_ballot=True),
+        _trajectory_mode1_inst("m1_gauge_703_c49_L80", "rescaled_gauge", 3, 49, 34447, 1, 80, gauge_partner_id="m1_target_703_L80", description="49x rescaled 3x+49@34447 gauge copy", require_strict_ballot=True),
+        _trajectory_mode1_inst("m1_gauge_3xm1_at5_cm9_L150", "rescaled_gauge", 3, -9, 45, 1, 150, gauge_partner_id="m1_twin_3xm1_at5_L150", description="9x rescaled 3x-9@45 gauge copy"),
+    )
+    return TwinWorldSandbox(domain="wall1c_mode1_positivity", sandbox_name="plus1_mode1_positivity_twin_world", instances=instances)
+
+
+def build_plus1_mode1_calibration_candidates() -> Tuple[CandidateInvariant, ...]:
+    """Return 1 doomed `even_frac`-only baseline and 1 valid `SB #596` positivity oracle."""
+    return (
+        CandidateInvariant(
+            invariant_id="bad_even_frac_only",
+            title="Even-Step Density Only (Fails 3x-1@17 & SB #617)",
+            family_tag="even_density_only",
+            handle_tags=("H_W1C_SIGN_SYMMETRY",),
+            eval_score=lambda inst: float(inst.payload.get("even_frac", 0.0)),
+            threshold=0.45,
+            target_above_threshold=False,
+        ),
+        CandidateInvariant(
+            invariant_id="good_sb596_reciprocal_even_budget",
+            title="SB #596 Reciprocal Even+Odd Log Budget (log((L+3)/3) - sum_E 1/(u+2) - sum_O 1/(u+1) > 0)",
+            family_tag="sb596_positivity_budget",
+            handle_tags=(),
+            eval_score=lambda inst: float(inst.payload.get("log_L_plus3_div3", 0.0))
+            - float(inst.payload.get("sum_recip_even_s2", 0.0))
+            - float(inst.payload.get("sum_recip_odd_s1", 0.0)),
+            threshold=0.0,
+            target_above_threshold=True,
+        ),
+    )
+
+
 def run_multiwall_twin_calibration(domain: str) -> TwinBatchReport:
-    """Run Twin-World calibration across all 5 supported Collatz & Erdos domains."""
+    """Run Twin-World calibration across all 6 supported Collatz & Erdos domains."""
     if domain in ("collatz_wall1c", "erdos470"):
         return run_twin_calibration(domain)
     if domain == "collatz_wall1c_multiscale":
@@ -210,13 +370,20 @@ def run_multiwall_twin_calibration(domain: str) -> TwinBatchReport:
         return build_wall2_fixed_barrier_twin_sandbox().screen_batch(build_wall2_calibration_candidates())
     if domain == "collatz_wall3":
         return build_wall3_four_regime_twin_sandbox().screen_batch(build_wall3_calibration_candidates())
+    if domain == "collatz_plus1_mode1":
+        return build_plus1_mode1_positivity_sandbox().screen_batch(build_plus1_mode1_calibration_candidates())
     raise ValueError(
         f"Unknown twin calibration domain '{domain}'; expected one of: "
-        "collatz_wall1c, collatz_wall1c_multiscale, collatz_wall2, collatz_wall3, erdos470"
+        "collatz_wall1c, collatz_wall1c_multiscale, collatz_wall2, collatz_wall3, collatz_plus1_mode1, erdos470"
     )
 
 
 __all__ = [
+    "_mode1_payload_from_steps",
+    "_soliton617_mode1_inst",
+    "_trajectory_mode1_inst",
+    "build_plus1_mode1_calibration_candidates",
+    "build_plus1_mode1_positivity_sandbox",
     "build_wall1c_multiscale_twin_sandbox",
     "build_wall2_calibration_candidates",
     "build_wall2_fixed_barrier_twin_sandbox",
@@ -225,4 +392,4 @@ __all__ = [
     "run_multiwall_twin_calibration",
 ]
 
-# APAF Bioinformatics | collatz_multiwall_twins.py | Approved | 2027-01-01
+# APAF Bioinformatics | collatz_multiwall_twins.py | Approved | 2027-01-02

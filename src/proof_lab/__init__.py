@@ -14,6 +14,17 @@ from .bridge_interp import (
     build_custom_bridge_ladder,
     get_bridge_ladder,
 )
+from .cegis_evolve import (
+    CegisEvolutionReport,
+    CegisRoundSummary,
+    DEFAULT_FORBIDDEN_FEATURES,
+    ExprNode,
+    MapElitesCell,
+    Stage0AstAudit,
+    audit_ast_stage0,
+    fit_exact_rational_combination,
+    run_coevolutionary_cegis,
+)
 from .core import (
     BaseDomainAnalyzer,
     BaseProbe,
@@ -36,6 +47,7 @@ from .domains import (
     FAMILY_RULE_PROFILES,
     HEESCH_FAMILY_RULES,
     HEESCH_PAPER_GATES,
+    MODE1_ALLOWED_FEATURES,
     HeeschPatchWitness,
     HeeschPlacement,
     HeeschTileSpec,
@@ -48,6 +60,8 @@ from .domains import (
     build_erdos470_twin_sandbox,
     build_heesch_foil_gate,
     build_measure_floor_morphisms,
+    build_plus1_mode1_calibration_candidates,
+    build_plus1_mode1_positivity_sandbox,
     build_wall1c_calibration_candidates,
     build_wall1c_handles,
     build_wall1c_micro_context,
@@ -74,12 +88,15 @@ from .domains import (
     exact_is_pseudoperfect,
     exact_proper_divisors,
     exact_syracuse_cycle_rational,
+    exact_tilted_mu_mod_2b,
     get_benchmark_context,
     get_family_rules,
     get_paper_gates,
     list_benchmark_regime_ids,
     parse_heesch_sat_text,
+    run_baby_b_asymmetric_majorant_coevolution,
     run_benchmark_suite,
+    run_mode1_positivity_coevolution,
     run_multiwall_twin_calibration,
     run_single_benchmark,
     run_twin_calibration,
@@ -187,7 +204,7 @@ from .zenodo_release import (
     ZenodoPublisher,
 )
 
-__version__ = "0.4.2"
+__version__ = "0.5.0"
 
 __all__ = [
     "AsymptoticRate",
@@ -197,11 +214,14 @@ __all__ = [
     "BridgeRung",
     "BridgeTargetSpec",
     "CandidateInvariant",
+    "CegisEvolutionReport",
+    "CegisRoundSummary",
     "ChronologicalStep",
     "CompiledCardAudit",
     "CorpusSplitReport",
     "DEFAULT_ALLOWED_AXIOMS",
     "DEFAULT_FAMILY_RULES",
+    "DEFAULT_FORBIDDEN_FEATURES",
     "DEFAULT_HEESCH_FOILS",
     "DEFAULT_PAPER_GATES",
     "DEFAULT_US_SPELLING_PATTERNS",
@@ -211,6 +231,7 @@ __all__ = [
     "ExactRatDualCertificate",
     "ExperimentRecord",
     "ExperimentRegistry",
+    "ExprNode",
     "ExternalTheoremCard",
     "FAMILY_RULE_PROFILES",
     "FoilCase",
@@ -238,6 +259,8 @@ __all__ = [
     "LeanIdentityEmitter",
     "LeanKernelAuditor",
     "LiteratureQueryPlan",
+    "MODE1_ALLOWED_FEATURES",
+    "MapElitesCell",
     "ManuscriptAuditConfig",
     "ManuscriptAuditReport",
     "ManuscriptAuditor",
@@ -256,6 +279,7 @@ __all__ = [
     "RapidTriageReport",
     "RapidTriageRunner",
     "RegimeSpec",
+    "Stage0AstAudit",
     "SynthesisReport",
     "TransferMatrixResolvent",
     "TransferMatrixResult",
@@ -273,6 +297,7 @@ __all__ = [
     "ZenodoConfig",
     "ZenodoPublisher",
     "__version__",
+    "audit_ast_stage0",
     "audit_python_ast",
     "build_bridge_ladders",
     "build_calibration_theorem_cards",
@@ -284,6 +309,8 @@ __all__ = [
     "build_erdos470_twin_sandbox",
     "build_heesch_foil_gate",
     "build_measure_floor_morphisms",
+    "build_plus1_mode1_calibration_candidates",
+    "build_plus1_mode1_positivity_sandbox",
     "build_wall1c_calibration_candidates",
     "build_wall1c_handles",
     "build_wall1c_micro_context",
@@ -315,6 +342,8 @@ __all__ = [
     "exact_is_pseudoperfect",
     "exact_proper_divisors",
     "exact_syracuse_cycle_rational",
+    "exact_tilted_mu_mod_2b",
+    "fit_exact_rational_combination",
     "get_benchmark_context",
     "get_bridge_ladder",
     "get_family_rules",
@@ -331,7 +360,10 @@ __all__ = [
     "pipeline_tags",
     "png_dpi",
     "rref_rank",
+    "run_baby_b_asymmetric_majorant_coevolution",
     "run_benchmark_suite",
+    "run_coevolutionary_cegis",
+    "run_mode1_positivity_coevolution",
     "run_multiwall_twin_calibration",
     "run_single_benchmark",
     "run_twin_calibration",
@@ -343,4 +375,4 @@ __all__ = [
     "verify_heesch_witness",
 ]
 
-# APAF Bioinformatics | __init__.py | Approved | 2026-12-21
+# APAF Bioinformatics | __init__.py | Approved | 2027-01-02

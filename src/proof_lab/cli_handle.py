@@ -15,6 +15,10 @@ from typing import Dict, Tuple
 from .auto_handle import distil_from_twin_verdict
 from .bridge_interp import build_bridge_ladders, get_bridge_ladder
 from .domains.collatz_multiwall_twins import run_multiwall_twin_calibration
+from .domains.collatz_plus1_evolve import (
+    run_baby_b_asymmetric_majorant_coevolution,
+    run_mode1_positivity_coevolution,
+)
 from .domains.collatz_twin_world import run_twin_calibration
 from .domains.handle_benchmarks import (
     get_benchmark_context,
@@ -176,6 +180,27 @@ def _cmd_twin_sieve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_cegis_evolve(args: argparse.Namespace) -> int:
+    if args.profile == "mode1_positivity":
+        rep = run_mode1_positivity_coevolution(
+            generations=args.generations,
+            rounds=args.rounds,
+            pop_size=args.pop_size,
+            seed=args.seed,
+        )
+        print(rep.to_json())
+        return 0
+    res = run_baby_b_asymmetric_majorant_coevolution(
+        generations=args.generations,
+        rounds=args.rounds,
+        pop_size=args.pop_size,
+        delta=args.delta,
+        seed=args.seed,
+    )
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def _cmd_auto_handle(args: argparse.Namespace) -> int:
     batch = run_multiwall_twin_calibration(args.domain)
     reg_map = {
@@ -183,6 +208,7 @@ def _cmd_auto_handle(args: argparse.Namespace) -> int:
         "collatz_wall1c_multiscale": "wall1c_micro",
         "collatz_wall2": "wall2_micro_eff",
         "collatz_wall3": "p5_twin",
+        "collatz_plus1_mode1": "wall1c_micro",
         "erdos470": "erdos470_odd_weird",
     }
     reg_id = reg_map[args.domain]
@@ -245,9 +271,25 @@ def register_handle_subcommands(sub: argparse._SubParsersAction) -> None:  # typ
     p_ls.add_argument("--max-len", type=int, default=6)
     p_ls.set_defaults(func=_cmd_lit_spec)
 
-    twin_choices = ("collatz_wall1c", "collatz_wall1c_multiscale", "collatz_wall2", "collatz_wall3", "erdos470")
+    twin_choices = (
+        "collatz_wall1c",
+        "collatz_wall1c_multiscale",
+        "collatz_wall2",
+        "collatz_wall3",
+        "collatz_plus1_mode1",
+        "erdos470",
+    )
     p_ts = sub.add_parser("twin-sieve", help="Run exact Twin-World CEGIS calibration sandbox")
     p_ts.add_argument("--domain", default="collatz_wall1c", choices=twin_choices)
+
+    p_ce = sub.add_parser("cegis-evolve", help="Run zero-quota co-evolutionary CEGIS discovery")
+    p_ce.add_argument("--profile", default="mode1_positivity", choices=("mode1_positivity", "baby_b_halo"))
+    p_ce.add_argument("--generations", type=int, default=25)
+    p_ce.add_argument("--rounds", type=int, default=3)
+    p_ce.add_argument("--pop-size", type=int, default=48)
+    p_ce.add_argument("--delta", type=float, default=0.25)
+    p_ce.add_argument("--seed", type=int, default=20270102)
+    p_ce.set_defaults(func=_cmd_cegis_evolve)
     p_ts.set_defaults(func=_cmd_twin_sieve)
 
     p_ah = sub.add_parser("auto-handle", help="Distil twin-world kills into 0-bit-gated HandleDecisions & DE skeletons")

@@ -12,12 +12,20 @@ from typing import Dict, Tuple
 from ..dead_end_ledger import DEFAULT_FAMILY_RULES
 from ..paper_gate import DEFAULT_PAPER_GATES, PaperGateQuestion
 from .collatz_multiwall_twins import (
+    build_plus1_mode1_calibration_candidates,
+    build_plus1_mode1_positivity_sandbox,
     build_wall1c_multiscale_twin_sandbox,
     build_wall2_calibration_candidates,
     build_wall2_fixed_barrier_twin_sandbox,
     build_wall3_calibration_candidates,
     build_wall3_four_regime_twin_sandbox,
     run_multiwall_twin_calibration,
+)
+from .collatz_plus1_evolve import (
+    MODE1_ALLOWED_FEATURES,
+    exact_tilted_mu_mod_2b,
+    run_baby_b_asymmetric_majorant_coevolution,
+    run_mode1_positivity_coevolution,
 )
 from .collatz_twin_world import (
     build_erdos470_calibration_candidates,
@@ -112,6 +120,7 @@ __all__ = [
     "FAMILY_RULE_PROFILES",
     "HEESCH_FAMILY_RULES",
     "HEESCH_PAPER_GATES",
+    "MODE1_ALLOWED_FEATURES",
     "HeeschPatchWitness",
     "HeeschPlacement",
     "HeeschTileSpec",
@@ -124,6 +133,8 @@ __all__ = [
     "build_erdos470_twin_sandbox",
     "build_heesch_foil_gate",
     "build_measure_floor_morphisms",
+    "build_plus1_mode1_calibration_candidates",
+    "build_plus1_mode1_positivity_sandbox",
     "build_wall1c_calibration_candidates",
     "build_wall1c_handles",
     "build_wall1c_micro_context",
@@ -154,16 +165,19 @@ __all__ = [
     "exact_is_pseudoperfect",
     "exact_proper_divisors",
     "exact_syracuse_cycle_rational",
+    "exact_tilted_mu_mod_2b",
     "get_benchmark_context",
     "get_family_rules",
     "get_paper_gates",
     "list_benchmark_regime_ids",
     "parse_heesch_sat_text",
+    "run_baby_b_asymmetric_majorant_coevolution",
     "run_benchmark_suite",
+    "run_mode1_positivity_coevolution",
     "run_multiwall_twin_calibration",
     "run_single_benchmark",
     "run_twin_calibration",
     "verify_heesch_witness",
 ]
 
-# APAF Bioinformatics | domains/__init__.py | Approved | 2026-12-31
+# APAF Bioinformatics | domains/__init__.py | Approved | 2027-01-02
