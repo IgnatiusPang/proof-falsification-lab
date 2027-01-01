@@ -73,6 +73,12 @@ from .wall2_micro import (
     build_wall2_micro_morphisms,
     build_wall2_micro_regimes,
 )
+from .wall3_micro import (
+    build_wall3_micro_context,
+    build_wall3_micro_handles,
+    build_wall3_micro_morphisms,
+    build_wall3_micro_regimes,
+)
 
 PAPER_GATE_PROFILES: Dict[str, Tuple[PaperGateQuestion, ...]] = {
     "default": DEFAULT_PAPER_GATES,
@@ -133,6 +139,10 @@ __all__ = [
     "build_wall2_micro_handles",
     "build_wall2_micro_morphisms",
     "build_wall2_micro_regimes",
+    "build_wall3_micro_context",
+    "build_wall3_micro_handles",
+    "build_wall3_micro_morphisms",
+    "build_wall3_micro_regimes",
     "build_wall2_morphisms",
     "build_wall2_regimes",
     "build_wall3_calibration_candidates",

@@ -25,6 +25,7 @@ from .domains.handle_benchmarks import (
 from .domains.handle_wall3 import build_measure_floor_morphisms, build_wall3_handles, build_wall3_regimes
 from .domains.wall1c_micro import build_wall1c_micro_context
 from .domains.wall2_micro import build_wall2_micro_context, build_wall2_micro_regimes
+from .domains.wall3_micro import build_wall3_micro_context, build_wall3_micro_regimes
 from .handle_corpus import parse_dead_end_catalogue, parse_wall3_family_ledger
 from .handle_synth import HandleSynthesisEngine
 from .handle_types import HandlePredicate, RegimeSpec
@@ -44,6 +45,8 @@ def _resolve_micro_context(
         return build_wall1c_micro_context()
     if regime_id in build_wall2_micro_regimes():
         return build_wall2_micro_context(regime_id)
+    if regime_id in build_wall3_micro_regimes():
+        return build_wall3_micro_context(regime_id)
     return get_benchmark_context(regime_id)
 
 
@@ -54,6 +57,7 @@ def list_micro_regime_ids() -> Tuple[str, ...]:
             set(list_benchmark_regime_ids())
             | {"wall1c_micro"}
             | set(build_wall2_micro_regimes().keys())
+            | set(build_wall3_micro_regimes().keys())
         )
     )
 
