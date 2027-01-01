@@ -10,6 +10,7 @@ import pathlib
 import unittest
 
 from proof_lab import (
+    CandidateInvariant,
     HandleSynthesisEngine,
     PaperGateAuditor,
     audit_python_ast,
@@ -170,6 +171,32 @@ class TestPhase4TwinWorldAndPhase5AutoHandle(unittest.TestCase):
         self.assertEqual(e4_rep.killed_count, 1)
         surv = tuple(filter(lambda v: v.promoted_morphism_ready, e4_rep.verdicts))
         self.assertEqual(surv[0].invariant_id, "good_abundant_non_pseudoperfect_cert")
+
+    def test_unflagged_c_eq_1_and_cutoff_cheats_caught_at_runtime(self) -> None:
+        sandbox = build_wall1c_twin_sandbox()
+        unflagged_c1 = CandidateInvariant(
+            invariant_id="unflagged_raw_c_eq_1",
+            title="Unflagged c == 1 Constant Anchor Cheat",
+            family_tag="gauge_cheat",
+            handle_tags=("H_W1C_SIGN_SYMMETRY",),
+            eval_score=lambda inst: 1.0 if int(inst.payload.get("c", 0)) == 1 else 0.0,
+            threshold=0.5,
+            target_above_threshold=True,
+            uses_raw_constant_cheat=False,
+        )
+        unflagged_cutoff = CandidateInvariant(
+            invariant_id="unflagged_xmin_cutoff",
+            title="Unflagged x_0 < 100 Cutoff Cheat",
+            family_tag="finite_cutoff_cheat",
+            handle_tags=("H_W1C_DIRICHLET_ENTROPY",),
+            eval_score=lambda inst: 1.0 if float(inst.payload.get("x0_float", 0.0)) < 100.0 else 0.0,
+            threshold=0.5,
+            target_above_threshold=True,
+            uses_height_cutoff_cheat=False,
+        )
+        rep = sandbox.screen_batch((unflagged_c1, unflagged_cutoff))
+        self.assertEqual(rep.killed_count, 2)
+        self.assertTrue(all(map(lambda v: v.status == "KILLED_GAUGE_CHEAT" and v.gauge_cheat_detected, rep.verdicts)))
 
     def test_auto_handle_distillation_promotes_novel_and_skips_redundant(self) -> None:
         w1_rep = build_wall1c_twin_sandbox().screen_batch(build_wall1c_calibration_candidates())

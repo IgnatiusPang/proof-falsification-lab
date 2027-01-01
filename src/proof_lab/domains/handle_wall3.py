@@ -297,7 +297,14 @@ def build_wall3_handles() -> Tuple[HandlePredicate, ...]:
         return (False, "ok")
 
     return (
-        HandlePredicate("H1_ABSTRACT_MARTINGALE_L2_BMO", "SB #677 Abstract L^2/BMO/Martingale Blindness", "SB677_MandelbrotCascade", ("DE-0412", "DE-0463", "DE-0603", "DE-0607"), _h1, "Require exact arithmetic Syracuse word coupling."),
+        HandlePredicate(
+            "H1_ABSTRACT_MARTINGALE_L2_BMO",
+            "SB #677 Scalar Total-Mass vs. Negative-Leaf-Moment Separation",
+            "SB677_MandelbrotCascade",
+            ("DE-0412", "DE-0463", "DE-0603", "DE-0607"),
+            _h1,
+            "Require exact arithmetic Syracuse word coupling (note: SB #677 separates scalar total-mass L^2 from negative leaf moments; spatial E[H_M^2] diverges, Kahane-Peyrière 1976).",
+        ),
         HandlePredicate("H2_POLE_GLOBAL_LINF_HIJACK", "Kakutani Hot-Pole & Global L^infty Hijack", "KakutaniPole_Minus1_And_OneEighth", ("DE-0394", "DE-0400", "DE-0454", "DE-0566"), _h2, "Use selected typical-word subset lower kernel."),
         HandlePredicate("H3_SINGLE_WORD_TRUNC_K_COVERING", "Single-Word 1.262 Cap & Truncated-K Fixed-Point Traps", "TruncatedK_FixedPoint_OneThirteenth", ("DE-0467", "DE-0523", "DE-0524", "DE-0553"), _h3, "Sum untruncated multi-path fixed-total shells."),
         HandlePredicate("H4_FOURIER_L1_RAYLEIGH_AMENABLE", "Fourier l^1 Rayleigh Blow-Up & Amenable Norm-1 Wall", "RayleighSqrtPiOver2_And_AmenableAff", ("DE-0333", "DE-0438", "DE-0540", "DE-0623"), _h4, "Use Fourier decay only for L^1 mixing into an L^1 -> L^infty kernel."),
@@ -343,8 +350,8 @@ def build_wall3_regimes() -> Dict[str, RegimeSpec]:
                 "has_unbounded_poles": True,
             },
             active_foils=frozenset(("SB677", "p3_a2", "p5_a1", "kakutani_pole", "DE0664_kl_box")),
-            description="Open un-scooped Wall 3 sequel F2-A: subcritical p = 3, alpha = 0.80 (q_* > 2).",
-            closure_note="wall3_subcrit_closed = false (open frontier sequel)",
+            description="Open un-scooped Wall 3 sequel F2-A: subcritical p = 3, alpha = 0.80 (empirically L^2-bounded; diagonal c_2 < 1 alone does not imply L^2 without overlap control I_k >= 0).",
+            closure_note="wall3_subcrit_closed = false (open frontier sequel; adjacent prior art: collatz_422 v1)",
         ),
         "p5_twin": RegimeSpec(
             regime_id="p5_twin",
@@ -362,8 +369,8 @@ def build_wall3_regimes() -> Dict[str, RegimeSpec]:
                 "has_unbounded_poles": True,
             },
             active_foils=frozenset(("SB677", "p3_a2", "p5_a1", "SB731_non_L2", "DE0664_kl_box")),
-            description="Open un-scooped Wall 3 sequel F2-B: p = 5, alpha = s_*(5) (unique odd prime with q_* < 2).",
-            closure_note="p5_twin_q1_closed_ours = false (open frontier sequel)",
+            description="Open un-scooped Wall 3 sequel F2-B: p = 5, alpha = s_*(5) (unique prime p >= 5 with diagonal L^2-supercriticality c_2 > 1; worst-cylinder exponent d_cyl < 9/7).",
+            closure_note="p5_twin_q1_closed_ours = false (open frontier sequel; finite-level d_cyl upper-bounds pointwise upper local dimensions)",
         ),
     }
 

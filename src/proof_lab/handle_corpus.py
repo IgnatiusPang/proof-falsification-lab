@@ -34,7 +34,7 @@ class HandleRuleSpec:
 WALL3_HANDLE_RULES: Tuple[HandleRuleSpec, ...] = (
     HandleRuleSpec(
         handle_id="H1_ABSTRACT_MARTINGALE_L2_BMO",
-        title="Abstract L2 / BMO / Martingale Blindness (SB #677)",
+        title="Scalar Total-Mass vs. Negative-Leaf-Moment Cascade Separation (SB #677)",
         domain="wall3_q1",
         witness_foil="SB677_MandelbrotCascade",
         keywords=(
