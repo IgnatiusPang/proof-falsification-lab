@@ -11,6 +11,14 @@ from typing import Dict, Tuple
 
 from ..dead_end_ledger import DEFAULT_FAMILY_RULES
 from ..paper_gate import DEFAULT_PAPER_GATES, PaperGateQuestion
+from .collatz_multiwall_twins import (
+    build_wall1c_multiscale_twin_sandbox,
+    build_wall2_calibration_candidates,
+    build_wall2_fixed_barrier_twin_sandbox,
+    build_wall3_calibration_candidates,
+    build_wall3_four_regime_twin_sandbox,
+    run_multiwall_twin_calibration,
+)
 from .collatz_twin_world import (
     build_erdos470_calibration_candidates,
     build_erdos470_twin_sandbox,
@@ -115,8 +123,11 @@ __all__ = [
     "build_wall1c_micro_context",
     "build_wall1c_micro_morphisms",
     "build_wall1c_morphisms",
+    "build_wall1c_multiscale_twin_sandbox",
     "build_wall1c_regime",
     "build_wall1c_twin_sandbox",
+    "build_wall2_calibration_candidates",
+    "build_wall2_fixed_barrier_twin_sandbox",
     "build_wall2_handles",
     "build_wall2_micro_context",
     "build_wall2_micro_handles",
@@ -124,6 +135,8 @@ __all__ = [
     "build_wall2_micro_regimes",
     "build_wall2_morphisms",
     "build_wall2_regimes",
+    "build_wall3_calibration_candidates",
+    "build_wall3_four_regime_twin_sandbox",
     "build_wall3_handles",
     "build_wall3_regimes",
     "check_epoch_ai_bounds",
@@ -137,6 +150,7 @@ __all__ = [
     "list_benchmark_regime_ids",
     "parse_heesch_sat_text",
     "run_benchmark_suite",
+    "run_multiwall_twin_calibration",
     "run_single_benchmark",
     "run_twin_calibration",
     "verify_heesch_witness",

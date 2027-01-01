@@ -166,9 +166,22 @@ def build_wall2_micro_handles() -> Tuple[HandlePredicate, ...]:
             return (True, "sign-symmetric fixed-barrier rate cannot exceed Lundberg theta_* = 1 (3x+5 cycles)")
         return (False, "ok")
 
+    def _w2_bounded_ray(p: Tuple[ProofMorphism, ...], r: RegimeSpec) -> Tuple[bool, str]:
+        if "bounded_ray_excision" in pipeline_tags(p):
+            return (True, "DE-0684: bounded-cofactor +-a*3^r ray excision saturates with O(1/T) shift and leaves >=23% on dyadic coset twins")
+        return (False, "ok")
+
     return (
         base[0],
         base[1],
+        HandlePredicate(
+            "H_W2_BOUNDED_RAY_SATURATION",
+            "Bounded-Cofactor Single-Prime Ray Excision Saturation (DE-0684)",
+            "PT339_DyadicCosetTwin",
+            ("DE-0684",),
+            _w2_bounded_ray,
+            "Must break single-prime dyadic coset twins +- (2^{T-k} - 3^r) rather than excising bounded +-a*3^r rays.",
+        ),
         HandlePredicate(
             "H_W2_LUNDBERG_SIGN",
             "Lundberg theta_* = 1 & 3x+5 Symmetry Wall",

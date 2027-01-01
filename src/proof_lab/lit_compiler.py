@@ -147,6 +147,7 @@ _CAVEAT_RULES: Tuple[Tuple[str, str, str], ...] = (
     ("requires_poly_subgroup", "log_length_progression", "Theorem requires subgroup size >= q^delta, failing on O(log q) geometric progressions (BGK mismatch)."),
     ("requires_independent_digits", "has_carry_coupling", "Theorem assumes independent digits, breaking under binary carry coupling (Maynard Riesz mismatch)."),
     ("ineffective_constant", "require_effective_zero_axiom", "Theorem yields ineffective constant (Subspace/abc), blocked under effective zero-axiom regime."),
+    ("requires_conjectural_abc", "require_effective_zero_axiom", "Theorem relies on conjectural effective abc rather than unconditional axioms (blocked under zero-axiom regime)."),
     ("almost_everywhere_param_only", "requires_single_parameter", "Theorem holds outside a dim-0 exceptional set, failing to classify a single rational parameter (a = 1/2)."),
 )
 
@@ -365,6 +366,33 @@ def build_calibration_theorem_cards() -> Dict[str, ExternalTheoremCard]:
             tags=("arithmetic_word", "subset_lower_kernel", "untruncated_multipath", "l1_to_linf"),
             caveats={},
             notes="Positive control: snaps cleanly into stripped p3_a1 engine to flip UNSAT -> SAT.",
+        ),
+        "collatz_448_four_piece_card": ExternalTheoremCard(
+            card_id="collatz_448_four_piece_card",
+            citation_key="rstation-collatz-448",
+            title="Four-piece separation with Stewart-Yu effective logarithmic radical bound & two-prime fourth moments",
+            authors_year="Avitia (2026)",
+            domain="wall2_fixed_barrier",
+            input_state="DECOUPLED_SCALE_CHUNKS",
+            output_state="BEYOND_CRAMER_00529",
+            rate_label="c'=0.066556",
+            tags=("sign_symmetric", "effective", "two_prime_four_piece"),
+            caveats={},
+            notes="Tests whether unconditional Stewart-Yu radical bounds + two-prime fourth moments close W2-R1 effectively.",
+        ),
+        "collatz_515_triple_carry_card": ExternalTheoremCard(
+            card_id="collatz_515_triple_carry_card",
+            citation_key="rstation-collatz-515",
+            title="Freund weighted triple-pair integer-carry-range recursion on distinct odd states",
+            authors_year="rStation collatz_515 (2026)",
+            domain="wall1c_cycles",
+            input_state="DIVISIBILITY_COUPLED_CORE",
+            output_state="UNIVERSAL_NO_CYCLES",
+            rate_cap=0.99,
+            rate_label="occ>17M_only",
+            tags=("carry_recurrence", "diophantine_s_unit", "ineffective"),
+            caveats={"ineffective_constant": True},
+            notes="Subspace Theorem band count is ineffective and gives occupation > 17M rather than full cycle exclusion.",
         ),
     }
 

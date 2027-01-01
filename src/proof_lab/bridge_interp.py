@@ -229,6 +229,21 @@ def build_bridge_ladders() -> Dict[str, BridgeTargetSpec]:
         required_foils=("SB677_Cascade", "p3_a2_Frozen", "p5_a1_Frozen", "DE0664_1p11017d"),
         scales=(6, 7, 8, 9),
     )
+    wall3_f2a = build_custom_bridge_ladder(
+        target_id="LADDER_WALL3_P3_SUBCRIT",
+        regime_id="p3_subcrit",
+        domain="wall3_q1",
+        metric_name="d_cyl (subcritical p = 3, alpha in (0, 1) worst-cylinder exponent)",
+        current_verified=1.180000,
+        full_closure=1.0,
+        rungs=(
+            BridgeRung(0, "W3-P3S-R0", "SB #731/#753 Subcritical L^2-Bounded Regime (q_* > 2, Lean Verified)", "d_cyl", 1.180000, "lower", "VERIFIED_LEAN", "Diagonal L^2-subcriticality c_2 < 1 holds on p = 3, alpha in (0, 1), contrasting p5_twin."),
+            BridgeRung(1, "W3-P3S-R1", "Off-Central Fixed-Total Shell U_{3,n,s} L^1 Mixing or L^2-Buffered Arithmetic Cover", "d_cyl", 1.050000, "lower", "OPEN_NEXT", "Avoids DE-0683 pin-1 excision and raw L^2-ancestor CS circularity."),
+            BridgeRung(2, "W3-P3S-R2", "Full Subcritical p = 3 Uniform Atom Floor (rho_*(3, alpha) = 1)", "d_cyl", 1.000000, "lower", "OPEN_FUTURE", "Un-scooped extension of El Jaouhari (2026) from central alpha = 1 to subcritical alpha in (0, 1)."),
+        ),
+        required_foils=("SB677_Cascade", "p3_a2_Frozen", "p5_a1_Frozen", "DE0683_Pin1AndL2CS"),
+        scales=(6, 8, 10, 12),
+    )
     erdos470 = build_custom_bridge_ladder(
         target_id="LADDER_ERDOS470_ODD_WEIRD",
         regime_id="erdos470_odd_weird",
@@ -251,7 +266,7 @@ def build_bridge_ladders() -> Dict[str, BridgeTargetSpec]:
         "wall1c_micro": wall1c,
         "wall1c_positive_cycles": wall1c,
         "p5_twin": wall3_f2b,
-        "p3_subcrit": wall3_f2b,
+        "p3_subcrit": wall3_f2a,
         "erdos470_odd_weird": erdos470,
     }
 

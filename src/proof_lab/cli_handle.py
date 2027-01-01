@@ -14,6 +14,7 @@ from typing import Dict, Tuple
 
 from .auto_handle import distil_from_twin_verdict
 from .bridge_interp import build_bridge_ladders, get_bridge_ladder
+from .domains.collatz_multiwall_twins import run_multiwall_twin_calibration
 from .domains.collatz_twin_world import run_twin_calibration
 from .domains.handle_benchmarks import (
     get_benchmark_context,
@@ -167,13 +168,20 @@ def _cmd_lit_spec(args: argparse.Namespace) -> int:
 
 
 def _cmd_twin_sieve(args: argparse.Namespace) -> int:
-    print(run_twin_calibration(args.domain).to_json())
+    print(run_multiwall_twin_calibration(args.domain).to_json())
     return 0
 
 
 def _cmd_auto_handle(args: argparse.Namespace) -> int:
-    batch = run_twin_calibration(args.domain)
-    reg_id = "wall1c_micro" if args.domain == "collatz_wall1c" else "erdos470_odd_weird"
+    batch = run_multiwall_twin_calibration(args.domain)
+    reg_map = {
+        "collatz_wall1c": "wall1c_micro",
+        "collatz_wall1c_multiscale": "wall1c_micro",
+        "collatz_wall2": "wall2_micro_eff",
+        "collatz_wall3": "p5_twin",
+        "erdos470": "erdos470_odd_weird",
+    }
+    reg_id = reg_map[args.domain]
     eng, reg, handles = _resolve_micro_context(reg_id)
     existing = tuple(filter(None, map(str.strip, args.existing.split(","))))
     decisions = tuple(
@@ -233,12 +241,13 @@ def register_handle_subcommands(sub: argparse._SubParsersAction) -> None:  # typ
     p_ls.add_argument("--max-len", type=int, default=6)
     p_ls.set_defaults(func=_cmd_lit_spec)
 
+    twin_choices = ("collatz_wall1c", "collatz_wall1c_multiscale", "collatz_wall2", "collatz_wall3", "erdos470")
     p_ts = sub.add_parser("twin-sieve", help="Run exact Twin-World CEGIS calibration sandbox")
-    p_ts.add_argument("--domain", default="collatz_wall1c", choices=("collatz_wall1c", "erdos470"))
+    p_ts.add_argument("--domain", default="collatz_wall1c", choices=twin_choices)
     p_ts.set_defaults(func=_cmd_twin_sieve)
 
     p_ah = sub.add_parser("auto-handle", help="Distil twin-world kills into 0-bit-gated HandleDecisions & DE skeletons")
-    p_ah.add_argument("--domain", default="collatz_wall1c", choices=("collatz_wall1c", "erdos470"))
+    p_ah.add_argument("--domain", default="collatz_wall1c", choices=twin_choices)
     p_ah.add_argument("--existing", default="", help="Comma-separated already-active handle IDs")
     p_ah.set_defaults(func=_cmd_auto_handle)
 
