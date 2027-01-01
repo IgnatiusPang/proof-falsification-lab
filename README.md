@@ -1,6 +1,6 @@
 # `proof-falsification-lab`
 
-A lightweight, **domain-agnostic** Python engine for running disciplined, falsification-first mathematical and scientific research (Zenodo Concept DOI `10.5281/zenodo.25548622`, `v0.3.0` DOI `10.5281/zenodo.25838433`), distilled from the formal-verification and rapid-triage workbench of [`collatz-lean4-draft-manuscripts`](references.md) (Concept DOI `10.5281/zenodo.24750297`).
+A lightweight, **domain-agnostic** Python engine for running disciplined, falsification-first mathematical and scientific research (Zenodo Concept DOI `10.5281/zenodo.25548622`, `v0.6.0`), distilled from the formal-verification and rapid-triage workbench of [`collatz-lean4-draft-manuscripts`](references.md) (Concept DOI `10.5281/zenodo.24750297`).
 
 Zero hardcoding to any specific conjecture: drop it onto number theory, combinatorics, graph theory, Lean 4 formalisation projects, or rigorous bioinformatics workflows.
 
@@ -62,7 +62,8 @@ prooflab audit-ast src tests examples --max-lines 500
 | `proof_lab.handle_synth` | `AsymptoticRate`, `ProofMorphism`, `HandlePredicate`, `HandleSynthesisEngine`, `parse_wall3_family_ledger`, `run_benchmark_suite`, `get_benchmark_context` | Inverse-obstruction proof-architecture synthesis, symbolic asymptotic budget closure, drop-one-handle ablation, Minimal Unsatisfiable Core (MUS), and `0`-bit handle redundancy alarm across Wall 3, Wall 2, Wall 1C, and `Erdős #470`. |
 | `proof_lab.micro_morphisms` & `bridge_interp` & `lit_compiler` & `twin_world_cegis` & `auto_handle` | `synthesise_hybrid_bridges`, `get_bridge_ladder`, `compile_theorem_card`, `test_card_against_regime`, `TwinWorldSandbox`, `run_twin_calibration`, `distil_from_twin_verdict` | Open-shelf discovery loop (`v0.4.0`): `1-Bridge-Away` micro-morphism hybrid search, quantitative stepping-stone ladders, caveat-aware external theorem compiler, exact Twin-World CEGIS sandbox, and `0`-bit auto-handle distillation. |
 | `proof_lab.cegis_expr` & `cegis_evolve` & `domains.collatz_plus1_evolve` | `ExprNode`, `audit_ast_stage0`, `fit_exact_rational_combination`, `run_coevolutionary_cegis`, `run_mode1_positivity_coevolution`, `run_baby_b_asymmetric_majorant_coevolution` | Zero-quota co-evolutionary CEGIS discovery (`v0.5.0`): MAP-Elites AST evolution with Stage 0 coboundary/cheat blocking, exact `Fraction` inner-loop weight fitting, Player-2 adversarial holdout hunting, Mode I positivity sandbox, and certified mod-`2^B` window majorants. |
-| `proof_lab.cli` | `build_parser`, `main` (`prooflab`) | Unified CLI exposing all workflows (`heesch-*`, `handle-*`, `micro-synth`, `bridge-ladder`, `lit-spec`, `twin-sieve`, `auto-handle`, `cegis-evolve`). |
+| `proof_lab.farkas_lp` & `farkas_colgen` & `seq_dsl` & `domains.collatz_seq_colgen` | `solve_l1_max_margin_master`, `eliminate_feature_subspace`, `farkas_reduced_cost`, `run_farkas_column_generation`, `SeqTrace`, `SeqExpr`, `evolve_pricing_candidates`, `run_mode2_seq_colgen_discovery` | Farkas dual-guided column generation and compositional sequence DSL (`v0.6.0`): exact unit-`L1` max-margin LP (HiGHS plus pure-stdlib Bland-rule Simplex fallback), exact `Fraction` weak-duality certification, linear/quadratic subspace elimination, reduced-cost guidance, behavioural foil-mask niching, and Stage-0/gauge-checked sequence discovery. |
+| `proof_lab.cli` | `build_parser`, `main` (`prooflab`) | Unified CLI exposing all workflows (`heesch-*`, `handle-*`, `micro-synth`, `bridge-ladder`, `lit-spec`, `twin-sieve`, `auto-handle`, `cegis-evolve`, `farkas-elim`, `colgen-discover`). |
 
 ## CLI Reference
 
@@ -85,6 +86,8 @@ prooflab audit-ast src tests examples --max-lines 500
 | `prooflab lit-spec` | `prooflab lit-spec --regime p5_twin [--card eberhard_varju_2021]` (query briefs & Wall XII caveat audit) |
 | `prooflab twin-sieve` | `prooflab twin-sieve --domain collatz_wall1c` (or `collatz_wall1c_multiscale`, `collatz_wall2`, `collatz_wall3`, `collatz_plus1_mode1`, `erdos470`) |
 | `prooflab cegis-evolve` | `prooflab cegis-evolve --profile mode1_positivity --generations 25 --rounds 3` (or `--profile baby_b_halo`) |
+| `prooflab farkas-elim` | `prooflab farkas-elim --domain all --degree 2 [--stdlib-only]` (exact linear/quadratic subspace elimination) |
+| `prooflab colgen-discover` | `prooflab colgen-discover --profile planted_seq --rounds 4 --evals 180` (or `mode2_seq`, `multiwall_audit`) |
 | `prooflab auto-handle` | `prooflab auto-handle --domain collatz_wall1c --existing H_W1C_SIGN_SYMMETRY` (`0`-bit-gated distillation) |
 | `prooflab zenodo` | `prooflab zenodo --root . --slug my-repo --bump patch` or `--package-only` |
 
@@ -114,6 +117,6 @@ PYTHONPATH=src python3 examples/graph_motif_demo.py
 
 ## Citation & Licence
 
-Licensed under the [Apache License, Version 2.0](LICENSE). If you use this toolkit, please cite [CITATION.cff](CITATION.cff) (Zenodo Concept DOI `10.5281/zenodo.25548622`, `v0.3.0` Version DOI `10.5281/zenodo.25838433`; see [references.md](references.md)). Extracted from [`collatz-lean4-draft-manuscripts`](references.md) (Zenodo Concept DOI `10.5281/zenodo.24750297`).
+Licensed under the [Apache License, Version 2.0](LICENSE). If you use this toolkit, please cite [CITATION.cff](CITATION.cff) (Zenodo Concept DOI `10.5281/zenodo.25548622`, `v0.6.0`; see [references.md](references.md)). Extracted from [`collatz-lean4-draft-manuscripts`](references.md) (Zenodo Concept DOI `10.5281/zenodo.24750297`).
 
 <!-- APAF Bioinformatics | README.md | Approved | 2027-01-02 -->

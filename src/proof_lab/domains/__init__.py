@@ -27,6 +27,15 @@ from .collatz_plus1_evolve import (
     run_baby_b_asymmetric_majorant_coevolution,
     run_mode1_positivity_coevolution,
 )
+from .collatz_seq_colgen import (
+    BUILTIN_PRIMITIVE_CYCLES,
+    COLLATZ_SEQ_CHANNELS,
+    build_collatz_seq_trace,
+    load_mode2_cycle_specs,
+    run_mode2_seq_colgen_discovery,
+    run_multiwall_farkas_subspace_audit,
+    run_planted_seq_colgen_benchmark,
+)
 from .collatz_twin_world import (
     build_erdos470_calibration_candidates,
     build_erdos470_twin_sandbox,
@@ -116,6 +125,8 @@ def get_family_rules(profile: str = "default") -> Tuple[Tuple[str, Tuple[str, ..
 
 
 __all__ = [
+    "BUILTIN_PRIMITIVE_CYCLES",
+    "COLLATZ_SEQ_CHANNELS",
     "DEFAULT_HEESCH_FOILS",
     "FAMILY_RULE_PROFILES",
     "HEESCH_FAMILY_RULES",
@@ -126,6 +137,7 @@ __all__ = [
     "HeeschTileSpec",
     "HeeschVerificationReport",
     "PAPER_GATE_PROFILES",
+    "build_collatz_seq_trace",
     "build_erdos470_calibration_candidates",
     "build_erdos470_handles",
     "build_erdos470_morphisms",
@@ -170,11 +182,15 @@ __all__ = [
     "get_family_rules",
     "get_paper_gates",
     "list_benchmark_regime_ids",
+    "load_mode2_cycle_specs",
     "parse_heesch_sat_text",
     "run_baby_b_asymmetric_majorant_coevolution",
     "run_benchmark_suite",
     "run_mode1_positivity_coevolution",
+    "run_mode2_seq_colgen_discovery",
+    "run_multiwall_farkas_subspace_audit",
     "run_multiwall_twin_calibration",
+    "run_planted_seq_colgen_benchmark",
     "run_single_benchmark",
     "run_twin_calibration",
     "verify_heesch_witness",

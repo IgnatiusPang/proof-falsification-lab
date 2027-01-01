@@ -22,15 +22,8 @@ from .cegis_expr import (
     mutate_expr,
     random_expr,
 )
+from .farkas_colgen import solve_l1_max_margin_master
 from .twin_world_cegis import CandidateInvariant, TwinInstance, TwinScreeningVerdict, TwinWorldSandbox
-
-
-def _quantise_weight_vector(raw_w: Sequence[float], quant_denom: int) -> Tuple[Fraction, ...]:
-    max_abs = max(map(abs, raw_w)) if raw_w else 0.0
-    if max_abs < 1e-12:
-        return tuple(map(lambda _x: Fraction(0, 1), raw_w))
-    scaled = tuple(map(lambda x: x / max_abs, raw_w))
-    return tuple(map(lambda x: Fraction(x).limit_denominator(quant_denom), scaled))
 
 
 def fit_exact_rational_combination(
@@ -38,23 +31,23 @@ def fit_exact_rational_combination(
     sandbox: TwinWorldSandbox,
     quant_denom: int = 24,
 ) -> Tuple[Tuple[Fraction, ...], Fraction, float]:
-    """Fit exact `Fraction` weights and midpoint threshold separating targets from twins."""
+    """Fit exact `Fraction` weights and threshold via joint unit-`L1` max-margin LP."""
     nodes = tuple(basis_nodes)
     targets = tuple(filter(lambda i: i.role == "target", sandbox.instances))
     twins = tuple(filter(lambda i: i.role == "adversarial_twin", sandbox.instances))
     if (not nodes) or (not targets) or (not twins):
         return (tuple(map(lambda _n: Fraction(1, 1), nodes)), Fraction(0, 1), 0.0)
-
-    def _stats(node: ExprNode) -> float:
-        t_vals = tuple(map(lambda i: node.eval_payload(i.payload), targets))
-        w_vals = tuple(map(lambda i: node.eval_payload(i.payload), twins))
-        mt = sum(t_vals) / float(len(t_vals))
-        mw = sum(w_vals) / float(len(w_vals))
-        vt = sum(map(lambda v: (v - mt) ** 2, t_vals)) / float(len(t_vals))
-        vw = sum(map(lambda v: (v - mw) ** 2, w_vals)) / float(len(w_vals))
-        return (mt - mw) / (vt + vw + 1.0)
-
-    weights = _quantise_weight_vector(tuple(map(_stats, nodes)), quant_denom)
+    t_rows = tuple(map(lambda i: tuple(map(lambda n: n.eval_payload(i.payload), nodes)), targets))
+    w_rows = tuple(map(lambda i: tuple(map(lambda n: n.eval_payload(i.payload), nodes)), twins))
+    sol = solve_l1_max_margin_master(
+        tuple(map(lambda i: i.instance_id, targets)),
+        tuple(map(lambda i: i.instance_id, twins)),
+        t_rows,
+        w_rows,
+        scale_norm=True,
+        quant_denom=quant_denom,
+    )
+    weights = sol.weights_q
     if all(map(lambda w: w == 0, weights)):
         weights = (Fraction(1, 1),) + tuple(map(lambda _n: Fraction(0, 1), nodes[1:]))
 
@@ -96,11 +89,17 @@ def _build_candidate(
     )
 
 
-def _niche_key(nodes: Tuple[ExprNode, ...]) -> Tuple[str, int]:
-    feats = tuple(sorted(functools.reduce(lambda acc, n: acc | n.used_features(), nodes, frozenset())))
-    primary = feats[0] if feats else "NONE"
+def _niche_key(nodes: Tuple[ExprNode, ...], verdict: TwinScreeningVerdict, threshold: float) -> Tuple[str, int]:
+    """Behavioural foil-separation bitmask niche paired with complexity bucket."""
+    bits = tuple(
+        map(
+            lambda pair: "1" if pair[1] < threshold else "0",
+            sorted(verdict.twin_scores.items()),
+        )
+    )
+    mask = "".join(bits[:16]) if bits else "NONE"
     total_nodes = sum(map(lambda n: n.node_count(), nodes))
-    return (primary, 1 if total_nodes <= 3 else (2 if total_nodes <= 6 else 3))
+    return (mask, 1 if total_nodes <= 3 else (2 if total_nodes <= 6 else 3))
 
 
 def _multiscale_slope_bonus(cand: CandidateInvariant, sandbox: TwinWorldSandbox) -> float:
@@ -228,9 +227,13 @@ def _evaluate_basis(
     cand = _build_candidate(f"cegis_{idx}", nodes, weights, thr, "cegis_evolved")
     verdict = sandbox.screen_candidate(cand)
     complexity = sum(map(lambda n: n.node_count(), nodes))
-    base_fit = verdict.min_separation_margin + _multiscale_slope_bonus(cand, sandbox) - 0.02 * float(complexity)
+    all_scores = tuple(verdict.target_scores.values()) + tuple(verdict.twin_scores.values())
+    span = (max(all_scores) - min(all_scores)) if all_scores else 1.0
+    norm_margin = verdict.min_separation_margin / (span if span > 1e-9 else 1.0)
+    slope_norm = _multiscale_slope_bonus(cand, sandbox) / (span if span > 1e-9 else 1.0)
+    base_fit = norm_margin + 0.1 * slope_norm - 0.02 * float(complexity)
     fit = (base_fit + 10.0) if verdict.promoted_morphism_ready else (base_fit - 5.0 if verdict.gauge_cheat_detected else base_fit)
-    return MapElitesCell(_niche_key(nodes), nodes, weights, thr, cand.title, fit, verdict)
+    return MapElitesCell(_niche_key(nodes, verdict, cand.threshold), nodes, weights, thr, cand.title, fit, verdict)
 
 
 def _update_archive(

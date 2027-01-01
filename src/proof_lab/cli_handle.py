@@ -8,13 +8,26 @@ and `auto-handle`.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import pathlib
 from typing import Dict, Tuple
 
 from .auto_handle import distil_from_twin_verdict
 from .bridge_interp import build_bridge_ladders, get_bridge_ladder
-from .domains.collatz_multiwall_twins import run_multiwall_twin_calibration
+from .domains.collatz_multiwall_twins import (
+    build_plus1_mode1_positivity_sandbox,
+    build_wall1c_multiscale_twin_sandbox,
+    build_wall2_fixed_barrier_twin_sandbox,
+    build_wall3_four_regime_twin_sandbox,
+    run_multiwall_twin_calibration,
+)
+from .domains.collatz_seq_colgen import (
+    run_mode2_seq_colgen_discovery,
+    run_multiwall_farkas_subspace_audit,
+    run_planted_seq_colgen_benchmark,
+)
+from .farkas_colgen import eliminate_feature_subspace
 from .domains.collatz_plus1_evolve import (
     run_baby_b_asymmetric_majorant_coevolution,
     run_mode1_positivity_coevolution,
@@ -180,6 +193,73 @@ def _cmd_twin_sieve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_farkas_elim(args: argparse.Namespace) -> int:
+    sb_map = {
+        "collatz_plus1_mode1": build_plus1_mode1_positivity_sandbox,
+        "collatz_wall1c_multiscale": build_wall1c_multiscale_twin_sandbox,
+        "collatz_wall2": build_wall2_fixed_barrier_twin_sandbox,
+        "collatz_wall3": build_wall3_four_regime_twin_sandbox,
+    }
+    if args.domain == "all":
+        reps = run_multiwall_farkas_subspace_audit(degree=args.degree, force_stdlib=args.stdlib_only)
+        print(json.dumps({"degree": args.degree, "reports": list(map(lambda r: r.to_dict(), reps))}, indent=2))
+        return 0
+    sb = sb_map[args.domain]()
+    forb = frozenset(("c", "x0_den", "x0_num", "is_integer", "C_num", "D", "x0_float"))
+    feats = tuple(
+        sorted(
+            functools.reduce(
+                lambda acc, inst: acc
+                | frozenset(
+                    map(
+                        lambda kv: kv[0],
+                        filter(
+                            lambda kv: isinstance(kv[1], (int, float))
+                            and (not isinstance(kv[1], bool))
+                            and (kv[0] not in forb),
+                            inst.payload.items(),
+                        ),
+                    )
+                ),
+                sb.instances,
+                frozenset(),
+            )
+        )
+    )
+    rep = eliminate_feature_subspace(sb, feats, degree=args.degree, force_stdlib=args.stdlib_only)
+    print(json.dumps(rep.to_dict(), indent=2))
+    return 0
+
+
+def _cmd_colgen_discover(args: argparse.Namespace) -> int:
+    if args.profile == "planted_seq":
+        rep = run_planted_seq_colgen_benchmark(
+            rounds=args.rounds, evals_per_round=args.evals, seed=args.seed, force_stdlib=args.stdlib_only
+        )
+        print(json.dumps(rep.to_dict(), indent=2))
+        return 0
+    if args.profile == "mode2_seq":
+        rep = run_mode2_seq_colgen_discovery(
+            cycles_receipt_path=args.cycles_json,
+            rounds=args.rounds,
+            evals_per_round=args.evals,
+            seed=args.seed,
+            force_stdlib=args.stdlib_only,
+        )
+        print(json.dumps(rep.to_dict(), indent=2))
+        return 0
+    reps_d1 = run_multiwall_farkas_subspace_audit(degree=1, force_stdlib=args.stdlib_only)
+    reps_d2 = run_multiwall_farkas_subspace_audit(degree=2, force_stdlib=args.stdlib_only)
+    payload = {
+        "profile": "multiwall_audit",
+        "collatz_conjecture_closed": False,
+        "degree_1": list(map(lambda r: r.to_dict(), reps_d1)),
+        "degree_2": list(map(lambda r: r.to_dict(), reps_d2)),
+    }
+    print(json.dumps(payload, indent=2))
+    return 0
+
+
 def _cmd_cegis_evolve(args: argparse.Namespace) -> int:
     if args.profile == "mode1_positivity":
         rep = run_mode1_positivity_coevolution(
@@ -291,6 +371,25 @@ def register_handle_subcommands(sub: argparse._SubParsersAction) -> None:  # typ
     p_ce.add_argument("--seed", type=int, default=20270102)
     p_ce.set_defaults(func=_cmd_cegis_evolve)
     p_ts.set_defaults(func=_cmd_twin_sieve)
+
+    p_fe = sub.add_parser("farkas-elim", help="Eliminate an entire linear or quadratic feature span via Farkas LP")
+    p_fe.add_argument(
+        "--domain",
+        default="all",
+        choices=("all", "collatz_plus1_mode1", "collatz_wall1c_multiscale", "collatz_wall2", "collatz_wall3"),
+    )
+    p_fe.add_argument("--degree", type=int, default=1, choices=(1, 2))
+    p_fe.add_argument("--stdlib-only", action="store_true")
+    p_fe.set_defaults(func=_cmd_farkas_elim)
+
+    p_cg = sub.add_parser("colgen-discover", help="Run Farkas dual-guided column generation with sequence DSL")
+    p_cg.add_argument("--profile", default="planted_seq", choices=("planted_seq", "mode2_seq", "multiwall_audit"))
+    p_cg.add_argument("--rounds", type=int, default=4)
+    p_cg.add_argument("--evals", type=int, default=180)
+    p_cg.add_argument("--cycles-json", default="")
+    p_cg.add_argument("--seed", type=int, default=20270102)
+    p_cg.add_argument("--stdlib-only", action="store_true")
+    p_cg.set_defaults(func=_cmd_colgen_discover)
 
     p_ah = sub.add_parser("auto-handle", help="Distil twin-world kills into 0-bit-gated HandleDecisions & DE skeletons")
     p_ah.add_argument("--domain", default="collatz_wall1c", choices=twin_choices)
