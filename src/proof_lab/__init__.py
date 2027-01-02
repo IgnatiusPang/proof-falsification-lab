@@ -236,7 +236,13 @@ from .zenodo_release import (
     ZenodoPublisher,
 )
 
-__version__ = "0.6.0"
+from .exact_lll_miner import (ExactRelationCandidate, LllMineReport, format_relation_formula, lll_reduce_basis, mine_exact_integer_relations, rref_nullspace_q)
+from .neuro_symbolic_loop import (NonLocalEvolutionReport, WallAuditOutcome, run_lll_planted_benchmarks, run_nonlocal_farkas_audit, run_nonlocal_lll_mode, run_nonlocal_map_elites_evolution)
+from .nonlocal_additive_mellin import (LENS3_MELLIN_FEATURE_NAMES, LENS3_SP_FEATURE_NAMES, extract_signed_mellin_features, extract_sum_product_features)
+from .nonlocal_diophantine import (LENS1_FEATURE_NAMES, build_lens1_diophantine_benchmark, exact_prime_factors, extract_diophantine_lens_features)
+from .nonlocal_spectral import (AdaptiveCertTreeReport, LENS2_FEATURE_NAMES, exact_fixed_total_shell_counts, extract_spectral_mahler_features, mahler_coefficients_q, run_adaptive_certtree_bellman)
+
+__version__ = "0.7.0"
 
 __all__ = [
     "AsymptoticRate",
@@ -432,6 +438,32 @@ __all__ = [
     "synthesise_hybrid_bridges",
     "test_card_against_regime",
     "verify_exact_rat_lp_dual",
+    "ExactRelationCandidate",
+    "LENS1_FEATURE_NAMES",
+    "LENS2_FEATURE_NAMES",
+    "LENS3_MELLIN_FEATURE_NAMES",
+    "LENS3_SP_FEATURE_NAMES",
+    "LllMineReport",
+    "AdaptiveCertTreeReport",
+    "NonLocalEvolutionReport",
+    "WallAuditOutcome",
+    "build_lens1_diophantine_benchmark",
+    "exact_fixed_total_shell_counts",
+    "exact_prime_factors",
+    "extract_diophantine_lens_features",
+    "extract_signed_mellin_features",
+    "extract_spectral_mahler_features",
+    "extract_sum_product_features",
+    "format_relation_formula",
+    "lll_reduce_basis",
+    "mahler_coefficients_q",
+    "mine_exact_integer_relations",
+    "rref_nullspace_q",
+    "run_adaptive_certtree_bellman",
+    "run_lll_planted_benchmarks",
+    "run_nonlocal_farkas_audit",
+    "run_nonlocal_lll_mode",
+    "run_nonlocal_map_elites_evolution",
     "verify_heesch_witness",
 ]
 

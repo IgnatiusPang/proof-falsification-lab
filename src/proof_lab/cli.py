@@ -9,6 +9,7 @@ import sys
 from typing import Dict, Optional, Sequence, Tuple
 
 from .cli_handle import register_handle_subcommands
+from .cli_nonlocal import register_nonlocal_subcommands
 from .dead_end_ledger import DeadEndLedger, init_empty_catalogue
 from .domains import (
     PAPER_GATE_PROFILES,
@@ -263,6 +264,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sym.set_defaults(func=_cmd_symbolic_matrix)
 
     register_handle_subcommands(sub)
+    register_nonlocal_subcommands(sub)
 
     p_zen = sub.add_parser("zenodo", help="Bump semver metadata or package committed Git archives")
     p_zen.add_argument("--root", default=".")

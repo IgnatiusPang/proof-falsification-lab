@@ -1,6 +1,6 @@
 # `proof-falsification-lab`
 
-A lightweight, **domain-agnostic** Python engine for running disciplined, falsification-first mathematical and scientific research (Zenodo Concept DOI `10.5281/zenodo.25548622`, `v0.6.0`), distilled from the formal-verification and rapid-triage workbench of [`collatz-lean4-draft-manuscripts`](references.md) (Concept DOI `10.5281/zenodo.24750297`).
+A lightweight, **domain-agnostic** Python engine for running disciplined, falsification-first mathematical and scientific research (Zenodo Concept DOI `10.5281/zenodo.25548622`, `v0.7.0`), distilled from the formal-verification and rapid-triage workbench of [`collatz-lean4-draft-manuscripts`](references.md) (Concept DOI `10.5281/zenodo.24750297`).
 
 Zero hardcoding to any specific conjecture: drop it onto number theory, combinatorics, graph theory, Lean 4 formalisation projects, or rigorous bioinformatics workflows.
 
